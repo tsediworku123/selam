@@ -8,8 +8,27 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-kitchen-cream: #faf6ee;
+  --color-kitchen-berbere: #96392c;
+  --color-kitchen-green: #234638;
+  --color-kitchen-ink: #29231d;
+  --color-kitchen-sand: #f1e8da;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-lora), Georgia, Cambria, "Times New Roman", serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,4 +42,26 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Scoped Enat's Kitchen & Support palette so teammates' routes are unaffected */
+.kitchen-theme {
+  --background: #faf6ee;
+  --foreground: #29231d;
+  --card: #ffffff;
+  --card-foreground: #29231d;
+  --primary: #96392c;
+  --primary-foreground: #faf6ee;
+  --secondary: #234638;
+  --secondary-foreground: #faf6ee;
+  --muted: #f1e8da;
+  --muted-foreground: #5c5248;
+  --accent: #f1e8da;
+  --accent-foreground: #29231d;
+  --border: #e2d8c8;
+  --input: #d8ccba;
+  --ring: #234638;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
