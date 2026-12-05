@@ -1,4 +1,3 @@
-"use client"
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -172,4 +171,3 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
     </div>
   );
 }
-
