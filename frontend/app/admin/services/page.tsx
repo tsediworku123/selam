@@ -1,5 +1,6 @@
 "use client";
 
+import { Umbrella } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -10,7 +11,11 @@ import {
   fetchServices,
 } from "@/lib/team5/api";
 import {
-  CATEGORY_LABELS,
+  TEAM5_CATEGORY_LABELS,
+  TEAM5_TEXT,
+  type Team5Locale,
+} from "@/lib/team5/i18n";
+import {
   ETHIOPIA_REGIONS,
   type ServiceCategory,
   type SupportService,
@@ -28,6 +33,10 @@ const CATEGORIES: ServiceCategory[] = [
 ];
 
 export default function AdminServicesPage() {
+  const [locale, setLocale] = useState<Team5Locale>("en");
+  const t = TEAM5_TEXT[locale];
+  const catLabels = TEAM5_CATEGORY_LABELS[locale];
+
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [signedInUser, setSignedInUser] = useState<string | null>(null);
 
@@ -82,7 +91,9 @@ export default function AdminServicesPage() {
       setSignedInUser(res.username);
       setPin("");
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Invalid username or PIN.");
+      setAuthError(
+        err instanceof Error ? err.message : "Invalid username or PIN."
+      );
     } finally {
       setSigningIn(false);
     }
@@ -166,27 +177,43 @@ export default function AdminServicesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F7] text-stone-900">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+    <div
+      className="min-h-screen text-[#251a35]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 96% 0%, rgba(15, 118, 110, 0.055), transparent 32%), linear-gradient(180deg, #fbfaff 0%, #f8f6fb 100%)",
+      }}
+    >
+      <header className="border-b border-[#e9e3ef] bg-white/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="h-2.5 w-2.5 rounded-full bg-purple-700" />
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#6525a8] text-white shadow-xs">
+              <Umbrella className="h-5 w-5" />
+            </span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-800">
-                Mulu Admin
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6525a8]">
+                {t.adminBrand}
               </p>
-              <h1 className="text-base font-semibold text-stone-900">
-                Support Services Management
+              <h1 className="text-base font-bold text-[#35164f]">
+                {t.adminTitle}
               </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLocale((prev) => (prev === "en" ? "am" : "en"))}
+              className="rounded-md border border-purple-200 bg-purple-50 px-2.5 py-1.5 text-xs font-semibold text-purple-900 transition hover:bg-purple-100"
+            >
+              {locale === "en" ? "አማርኛ" : "English"}
+            </button>
+
             <Link
               href="/support/services"
               className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
             >
-              Public directory
+              {t.publicDirectoryBtn}
             </Link>
             {accessToken ? (
               <button
@@ -194,7 +221,7 @@ export default function AdminServicesPage() {
                 onClick={handleSignOut}
                 className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
               >
-                Sign out ({signedInUser})
+                {t.signOutBtn} ({signedInUser})
               </button>
             ) : null}
           </div>
@@ -208,11 +235,10 @@ export default function AdminServicesPage() {
             className="mx-auto max-w-md space-y-4 rounded-lg border border-stone-200 bg-white p-6"
           >
             <h2 className="text-lg font-semibold text-stone-900">
-              Admin sign in
+              {t.adminSignInTitle}
             </h2>
             <p className="text-xs leading-relaxed text-stone-600">
-              Enter your admin username and 4-digit PIN to manage support
-              services.
+              {t.adminSignInDesc}
             </p>
 
             {authError ? (
@@ -226,7 +252,7 @@ export default function AdminServicesPage() {
                 htmlFor="admin-username"
                 className="mb-1 block text-xs font-medium text-stone-700"
               >
-                Username
+                {t.usernameLabel}
               </label>
               <input
                 id="admin-username"
@@ -244,7 +270,7 @@ export default function AdminServicesPage() {
                 htmlFor="admin-pin"
                 className="mb-1 block text-xs font-medium text-stone-700"
               >
-                4-digit PIN
+                {t.pinLabel}
               </label>
               <input
                 id="admin-pin"
@@ -254,7 +280,9 @@ export default function AdminServicesPage() {
                 maxLength={4}
                 required
                 value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                onChange={(e) =>
+                  setPin(e.target.value.replace(/\D/g, "").slice(0, 4))
+                }
                 placeholder="••••"
                 className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-sm tracking-widest text-stone-900 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
               />
@@ -265,7 +293,7 @@ export default function AdminServicesPage() {
               disabled={signingIn}
               className="w-full rounded-md bg-purple-800 px-4 py-2 text-sm font-medium text-white transition hover:bg-purple-700 disabled:opacity-50"
             >
-              {signingIn ? "Signing in..." : "Sign in"}
+              {signingIn ? t.signingInBtn : t.signInBtn}
             </button>
           </form>
         ) : (
@@ -281,13 +309,13 @@ export default function AdminServicesPage() {
               className="space-y-4 rounded-lg border border-stone-200 bg-white p-6"
             >
               <h2 className="text-base font-semibold text-stone-900">
-                Add support service
+                {t.addServiceTitle}
               </h2>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Service name
+                    {t.serviceNameLabel}
                   </label>
                   <input
                     type="text"
@@ -300,7 +328,7 @@ export default function AdminServicesPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Category
+                    {t.categoryLabel}
                   </label>
                   <select
                     value={category}
@@ -311,7 +339,7 @@ export default function AdminServicesPage() {
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
-                        {CATEGORY_LABELS[c]}
+                        {catLabels[c]}
                       </option>
                     ))}
                   </select>
@@ -319,7 +347,7 @@ export default function AdminServicesPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Region
+                    {t.regionField}
                   </label>
                   <select
                     value={region}
@@ -336,7 +364,7 @@ export default function AdminServicesPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    City / Woreda
+                    {t.cityWoredaLabel}
                   </label>
                   <input
                     type="text"
@@ -348,7 +376,7 @@ export default function AdminServicesPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Phone (optional)
+                    {t.phoneOptionalLabel}
                   </label>
                   <input
                     type="text"
@@ -360,20 +388,20 @@ export default function AdminServicesPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Hours (optional)
+                    {t.hoursOptionalLabel}
                   </label>
                   <input
                     type="text"
                     value={hours}
                     onChange={(e) => setHours(e.target.value)}
-                    placeholder="24/7 or Mon–Fri 8:30–5:00"
+                    placeholder="24/7"
                     className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-purple-700 focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Languages (comma-separated)
+                    {t.languagesCommaLabel}
                   </label>
                   <input
                     type="text"
@@ -385,14 +413,14 @@ export default function AdminServicesPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-stone-700">
-                    Public location note
+                    {t.publicLocationNoteLabel}
                   </label>
                   <input
                     type="text"
                     disabled={category === "shelter"}
                     value={
                       category === "shelter"
-                        ? "Hidden automatically for shelters"
+                        ? t.shelterHiddenAuto
                         : publicLocationNote
                     }
                     onChange={(e) => setPublicLocationNote(e.target.value)}
@@ -403,7 +431,7 @@ export default function AdminServicesPage() {
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-stone-700">
-                  Description
+                  {t.descriptionLabel}
                 </label>
                 <textarea
                   rows={2}
@@ -422,7 +450,7 @@ export default function AdminServicesPage() {
                     onChange={(e) => setAcceptsReferrals(e.target.checked)}
                     className="h-4 w-4 accent-purple-800"
                   />
-                  Accepts online referrals (only check if service agreed)
+                  {t.acceptsReferralsCheck}
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2">
@@ -432,7 +460,7 @@ export default function AdminServicesPage() {
                     onChange={(e) => setIsDemo(e.target.checked)}
                     className="h-4 w-4 accent-purple-800"
                   />
-                  Mark as synthetic demo entry
+                  {t.markDemoCheck}
                 </label>
               </div>
 
@@ -441,17 +469,17 @@ export default function AdminServicesPage() {
                 disabled={saving}
                 className="rounded-md bg-purple-800 px-5 py-2 text-sm font-medium text-white transition hover:bg-purple-700 disabled:opacity-50"
               >
-                {saving ? "Saving..." : "Create service"}
+                {saving ? t.savingBtn : t.createServiceBtn}
               </button>
             </form>
 
             <section className="space-y-3">
               <h2 className="text-base font-semibold text-stone-900">
-                Active services ({services.length})
+                {t.activeServicesTitle} ({services.length})
               </h2>
 
               {loadingServices ? (
-                <p className="text-sm text-stone-500">Loading services...</p>
+                <p className="text-sm text-stone-500">{t.loadingServices}</p>
               ) : (
                 <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
                   {services.map((svc) => (
@@ -464,11 +492,10 @@ export default function AdminServicesPage() {
                           {svc.name}
                         </p>
                         <p className="mt-0.5 text-xs text-stone-500">
-                          {CATEGORY_LABELS[svc.category]} · {svc.region} ·{" "}
-                          {svc.is_demo ? "Synthetic demo" : "Verified public"} ·{" "}
+                          {catLabels[svc.category]} · {svc.region} ·{" "}
                           {svc.accepts_referrals
-                            ? "Accepts referrals"
-                            : "Info only"}
+                            ? t.requestReferralBtn
+                            : t.callDirectly}
                         </p>
                       </div>
 
@@ -479,15 +506,15 @@ export default function AdminServicesPage() {
                           className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
                         >
                           {svc.accepts_referrals
-                            ? "Disable referrals"
-                            : "Enable referrals"}
+                            ? t.disableReferrals
+                            : t.enableReferrals}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeactivate(svc.id)}
                           className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
                         >
-                          Deactivate
+                          {t.deactivateBtn}
                         </button>
                       </div>
                     </div>

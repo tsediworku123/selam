@@ -6,13 +6,18 @@ import { Suspense, useEffect, useState } from "react";
 import { SupportShell } from "@/components/team5/SupportShell";
 import { fetchReferralStatus } from "@/lib/team5/api";
 import {
-  CATEGORY_LABELS,
-  type ReferralStatusResponse,
-} from "@/lib/team5/types";
+  TEAM5_CATEGORY_LABELS,
+  TEAM5_TEXT,
+  useTeam5I18n,
+} from "@/lib/team5/i18n";
+import type { ReferralStatusResponse } from "@/lib/team5/types";
 
 function ReferralStatusContent() {
   const searchParams = useSearchParams();
   const initialCode = searchParams.get("code") || "";
+  const { locale } = useTeam5I18n();
+  const t = TEAM5_TEXT[locale];
+  const catLabels = TEAM5_CATEGORY_LABELS[locale];
 
   const [code, setCode] = useState(initialCode);
   const [loading, setLoading] = useState(false);
@@ -24,7 +29,7 @@ function ReferralStatusContent() {
   async function lookup(targetCode: string) {
     const cleaned = targetCode.trim().toUpperCase();
     if (!cleaned) {
-      setError("Please enter your reference code (e.g. MLU-4F2A).");
+      setError(t.errEnterCode);
       return;
     }
 
@@ -65,7 +70,7 @@ function ReferralStatusContent() {
             htmlFor="ref-code-input"
             className="mb-1.5 block text-xs font-medium text-stone-700"
           >
-            Anonymous reference code
+            {t.anonCodeLabel}
           </label>
           <input
             id="ref-code-input"
@@ -81,7 +86,7 @@ function ReferralStatusContent() {
           disabled={loading}
           className="rounded-md bg-purple-800 px-5 py-2 text-sm font-medium text-white transition hover:bg-purple-700 disabled:opacity-50"
         >
-          {loading ? "Checking..." : "Check status"}
+          {loading ? t.checkingBtn : t.checkBtn}
         </button>
       </form>
 
@@ -95,7 +100,7 @@ function ReferralStatusContent() {
         <div className="rounded-lg border border-stone-200 bg-white p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
             <div>
-              <p className="text-xs text-stone-500">Reference code</p>
+              <p className="text-xs text-stone-500">{t.refCodeLabel}</p>
               <p className="font-mono text-xl font-bold text-stone-900">
                 {referral.reference_code}
               </p>
@@ -107,24 +112,28 @@ function ReferralStatusContent() {
 
           <dl className="mt-4 divide-y divide-stone-100 text-sm">
             <div className="grid grid-cols-3 gap-4 py-3">
-              <dt className="text-xs font-medium text-stone-500">Service</dt>
+              <dt className="text-xs font-medium text-stone-500">
+                {t.serviceField}
+              </dt>
               <dd className="col-span-2 text-stone-900">
                 <p className="font-medium">
                   {referral.service ? referral.service.name : "Assigned service"}
                 </p>
                 {referral.service ? (
                   <p className="mt-0.5 text-xs text-stone-500">
-                    {CATEGORY_LABELS[referral.service.category]} ·{" "}
+                    {catLabels[referral.service.category]} ·{" "}
                     {referral.service.is_demo
-                      ? "Synthetic demo"
-                      : "Verified public info"}
+                      ? t.demoEntry
+                      : t.verifiedPublicInfo}
                   </p>
                 ) : null}
               </dd>
             </div>
 
             <div className="grid grid-cols-3 gap-4 py-3">
-              <dt className="text-xs font-medium text-stone-500">Region</dt>
+              <dt className="text-xs font-medium text-stone-500">
+                {t.regionField}
+              </dt>
               <dd className="col-span-2 text-stone-900">
                 {referral.region}
                 {referral.kebele_or_area ? ` — ${referral.kebele_or_area}` : ""}
@@ -132,14 +141,18 @@ function ReferralStatusContent() {
             </div>
 
             <div className="grid grid-cols-3 gap-4 py-3">
-              <dt className="text-xs font-medium text-stone-500">Urgency</dt>
+              <dt className="text-xs font-medium text-stone-500">
+                {t.urgencyLabel}
+              </dt>
               <dd className="col-span-2 capitalize text-stone-900">
                 {referral.urgency}
               </dd>
             </div>
 
             <div className="grid grid-cols-3 gap-4 py-3">
-              <dt className="text-xs font-medium text-stone-500">Submitted</dt>
+              <dt className="text-xs font-medium text-stone-500">
+                {t.submittedField}
+              </dt>
               <dd className="col-span-2 text-stone-900">
                 {new Date(referral.created_at).toLocaleString()}
               </dd>
@@ -147,13 +160,14 @@ function ReferralStatusContent() {
 
             {referral.service ? (
               <div className="grid grid-cols-3 gap-4 py-3">
-                <dt className="text-xs font-medium text-stone-500">Location</dt>
+                <dt className="text-xs font-medium text-stone-500">
+                  {t.locationField}
+                </dt>
                 <dd className="col-span-2 text-stone-900">
                   {referral.service.category === "shelter" ||
                   referral.service.hide_address
-                    ? "Hidden for survivor safety (coordinated via HEW)"
-                    : referral.service.public_location_note ||
-                      "Coordinated through service"}
+                    ? t.shelterHiddenShort
+                    : referral.service.public_location_note || t.seeDetails}
                 </dd>
               </div>
             ) : null}
@@ -164,7 +178,7 @@ function ReferralStatusContent() {
               href="/support/services"
               className="text-xs font-medium text-purple-800 hover:underline"
             >
-              ← Browse support services
+              {t.browseServicesLink}
             </Link>
           </div>
         </div>
@@ -174,15 +188,14 @@ function ReferralStatusContent() {
 }
 
 export default function ReferralStatusPage() {
+  const { locale } = useTeam5I18n();
+  const t = TEAM5_TEXT[locale];
   return (
-    <SupportShell
-      title="Check referral status"
-      subtitle="Enter your anonymous reference code (MLU-XXXX) to see the current status of your referral."
-    >
+    <SupportShell title={t.statusTitle} subtitle={t.statusSubtitle}>
       <Suspense
         fallback={
           <div className="max-w-2xl rounded-lg border border-stone-200 bg-white p-8 text-center text-sm text-stone-500">
-            Loading status lookup...
+            {t.loadingStatus}
           </div>
         }
       >

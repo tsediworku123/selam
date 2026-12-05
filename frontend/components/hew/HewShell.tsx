@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import {
   Bell,
-  BriefcaseMedical,
   FileText,
   HeartHandshake,
   Inbox,
@@ -13,6 +12,7 @@ import {
   LogOut,
   ShieldAlert,
   ShieldCheck,
+  Umbrella,
 } from "lucide-react";
 import { LanguageToggle } from "@/components/hew/LanguageToggle";
 import { useLanguage } from "@/lib/hew/i18n";
@@ -82,12 +82,18 @@ function HewShellInner({ children }: HewShellProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div
+      className="min-h-screen text-[#251a35]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 96% 0%, rgba(15, 118, 110, 0.055), transparent 32%), linear-gradient(180deg, #fbfaff 0%, #f8f6fb 100%)",
+      }}
+    >
+      <header className="sticky top-0 z-30 border-b border-[#e9e3ef] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
-              <BriefcaseMedical className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-800 text-white">
+              <Umbrella className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -160,8 +166,8 @@ function HewShellInner({ children }: HewShellProps) {
                   href={item.href}
                   className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
                     isActive
-                      ? "bg-emerald-700 text-white shadow-xs"
-                      : "text-slate-600 hover:bg-white hover:text-slate-900"
+                      ? "bg-[#6525a8] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-[#f5effa] hover:text-[#35164f]"
                   }`}
                 >
                   <Icon className="h-4 w-4" />

@@ -279,7 +279,7 @@ function OverviewContent({ session }: { session: ResponderSession }) {
           <div className="rounded-xl border border-purple-200 bg-white p-4 shadow-xs">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-900">
-                Consented Referrals (Mulu Support)
+                Consented Referrals (Tila Support)
               </h2>
               <div className="flex items-center gap-2">
                 <button

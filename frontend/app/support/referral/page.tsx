@@ -6,7 +6,11 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { SupportShell } from "@/components/team5/SupportShell";
 import { createReferral, fetchServices } from "@/lib/team5/api";
 import {
-  CATEGORY_LABELS,
+  TEAM5_CATEGORY_LABELS,
+  TEAM5_TEXT,
+  useTeam5I18n,
+} from "@/lib/team5/i18n";
+import {
   ETHIOPIA_REGIONS,
   type CreateReferralResponse,
   type PreferredContactMethod,
@@ -17,6 +21,9 @@ import {
 function ReferralFormContent() {
   const searchParams = useSearchParams();
   const initialServiceId = searchParams.get("serviceId") || "";
+  const { locale } = useTeam5I18n();
+  const t = TEAM5_TEXT[locale];
+  const catLabels = TEAM5_CATEGORY_LABELS[locale];
 
   const [allServices, setAllServices] = useState<SupportService[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
@@ -58,7 +65,6 @@ function ReferralFormContent() {
     [allServices]
   );
 
-  // Nearest police stations, One-Stop Centres, and emergency numbers — shown only after she chooses a region or sub-city
   const nearbyImmediate = useMemo(() => {
     const areaLower = kebeleOrArea.trim().toLowerCase();
     const regionLower = region.trim().toLowerCase();
@@ -97,13 +103,11 @@ function ReferralFormContent() {
     setError(null);
 
     if (!serviceId) {
-      setError("Please select a participating support service.");
+      setError(t.errSelectService);
       return;
     }
     if (!consentShare) {
-      setError(
-        "Explicit consent is required to share your anonymous referral with the selected service."
-      );
+      setError(t.errConsentRequired);
       return;
     }
 
@@ -133,24 +137,24 @@ function ReferralFormContent() {
     return (
       <div className="max-w-2xl rounded-lg border border-stone-200 bg-white p-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-purple-800">
-          Referral submitted
+          {t.referralSubmitted}
         </p>
         <h2 className="mt-1 text-lg font-semibold text-stone-900">
-          Your anonymous reference code
+          {t.yourAnonCode}
         </h2>
         <p className="mt-3 inline-block rounded-md border border-purple-200 bg-purple-50 px-4 py-2 font-mono text-2xl font-bold tracking-wider text-purple-900">
           {result.reference_code}
         </p>
         <p className="mt-4 text-sm text-stone-700">
-          Service: <strong className="text-stone-900">{result.service_name}</strong>{" "}
-          · Status:{" "}
+          {t.serviceWord}{" "}
+          <strong className="text-stone-900">{result.service_name}</strong> ·{" "}
+          {t.statusWord}{" "}
           <span className="font-medium uppercase text-stone-900">
             {result.status}
           </span>
         </p>
         <p className="mt-2 text-xs leading-relaxed text-stone-500">
-          Nothing was saved on this phone or browser. If it is safe to do so,
-          memorize or write down this code to check your referral status later.
+          {t.noSaveNotice}
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3 border-t border-stone-100 pt-4">
@@ -158,7 +162,7 @@ function ReferralFormContent() {
             href={`/support/referral/status?code=${encodeURIComponent(result.reference_code)}`}
             className="rounded-md bg-purple-800 px-4 py-2 text-xs font-medium text-white transition hover:bg-purple-700"
           >
-            Check referral status
+            {t.checkStatusBtn}
           </Link>
           <button
             type="button"
@@ -172,13 +176,13 @@ function ReferralFormContent() {
             }}
             className="rounded-md border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50"
           >
-            New referral
+            {t.newReferralBtn}
           </button>
           <Link
             href="/support/services"
             className="rounded-md border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50"
           >
-            Back to services
+            {t.backToServicesBtn}
           </Link>
         </div>
       </div>
@@ -203,7 +207,7 @@ function ReferralFormContent() {
               htmlFor="referral-region"
               className="mb-1.5 block text-xs font-medium text-stone-700"
             >
-              1. Your region
+              {t.regionLabel}
             </label>
             <select
               id="referral-region"
@@ -212,7 +216,7 @@ function ReferralFormContent() {
               required
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             >
-              <option value="">Select your region...</option>
+              <option value="">{t.selectRegionOption}</option>
               {ETHIOPIA_REGIONS.map((r) => (
                 <option key={r} value={r}>
                   {r}
@@ -226,26 +230,25 @@ function ReferralFormContent() {
               htmlFor="referral-kebele"
               className="mb-1.5 block text-xs font-medium text-stone-700"
             >
-              2. Sub-city / Woreda / Area
+              {t.subcityLabel}
             </label>
             <input
               id="referral-kebele"
               type="text"
               value={kebeleOrArea}
               onChange={(e) => setKebeleOrArea(e.target.value)}
-              placeholder="e.g. Bole, Kirkos, Hawassa..."
+              placeholder={t.subcityPlaceholder}
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             />
           </div>
         </div>
 
-        {/* Nearest stations & centers shown immediately without waiting for approval */}
         {nearbyImmediate.length > 0 ? (
           <div className="rounded-md border border-purple-200 bg-purple-50/70 p-4">
             <p className="text-xs font-semibold text-purple-950">
-              In immediate danger? Nearest help in{" "}
+              {t.immediateDangerPrefix}{" "}
               {kebeleOrArea.trim() ? `${kebeleOrArea.trim()}, ` : ""}
-              {region} (call or go directly—no approval needed):
+              {region} {t.immediateDangerSuffix}
             </p>
             <ul className="mt-2.5 space-y-2 text-xs">
               {nearbyImmediate.map((svc) => (
@@ -258,11 +261,11 @@ function ReferralFormContent() {
                       {svc.name}
                     </span>
                     <span className="ml-2 text-stone-500">
-                      ({CATEGORY_LABELS[svc.category]})
+                      ({catLabels[svc.category]})
                     </span>
                   </div>
                   <span className="font-mono font-semibold text-purple-900">
-                    {svc.phone || svc.public_location_note || "Walk-in / 24/7"}
+                    {svc.phone || svc.public_location_note || "24/7"}
                   </span>
                 </li>
               ))}
@@ -275,10 +278,10 @@ function ReferralFormContent() {
             htmlFor="referral-service"
             className="mb-1.5 block text-xs font-medium text-stone-700"
           >
-            Or choose an organization for a discreet referral
+            {t.chooseOrgLabel}
           </label>
           {loadingServices ? (
-            <p className="text-xs text-stone-500">Loading services...</p>
+            <p className="text-xs text-stone-500">{t.loadingServices}</p>
           ) : (
             <select
               id="referral-service"
@@ -289,7 +292,7 @@ function ReferralFormContent() {
             >
               {services.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({CATEGORY_LABELS[s.category]} · {s.region})
+                  {s.name} ({catLabels[s.category]} · {s.region})
                 </option>
               ))}
             </select>
@@ -302,7 +305,7 @@ function ReferralFormContent() {
               htmlFor="referral-urgency"
               className="mb-1.5 block text-xs font-medium text-stone-700"
             >
-              Support urgency
+              {t.urgencyLabel}
             </label>
             <select
               id="referral-urgency"
@@ -310,9 +313,9 @@ function ReferralFormContent() {
               onChange={(e) => setUrgency(e.target.value as ReferralUrgency)}
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             >
-              <option value="standard">Standard support</option>
-              <option value="medical">Medical attention needed</option>
-              <option value="urgent">Urgent safety support</option>
+              <option value="standard">{t.urgencyStandard}</option>
+              <option value="medical">{t.urgencyMedical}</option>
+              <option value="urgent">{t.urgencyUrgent}</option>
             </select>
           </div>
 
@@ -321,7 +324,7 @@ function ReferralFormContent() {
               htmlFor="referral-contact"
               className="mb-1.5 block text-xs font-medium text-stone-700"
             >
-              Preferred follow-up method
+              {t.followupLabel}
             </label>
             <select
               id="referral-contact"
@@ -331,10 +334,10 @@ function ReferralFormContent() {
               }
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             >
-              <option value="hew_discreet">Discreet HEW community follow-up</option>
-              <option value="in_person">I will visit or check status myself</option>
-              <option value="safe_call">Safe time call (arranged via HEW)</option>
-              <option value="none">No follow-up contact</option>
+              <option value="hew_discreet">{t.followupHew}</option>
+              <option value="in_person">{t.followupInPerson}</option>
+              <option value="safe_call">{t.followupSafeCall}</option>
+              <option value="none">{t.followupNone}</option>
             </select>
           </div>
         </div>
@@ -344,21 +347,21 @@ function ReferralFormContent() {
             htmlFor="referral-notes"
             className="mb-1.5 block text-xs font-medium text-stone-700"
           >
-            Non-identifying note (optional — do not include names or phone numbers)
+            {t.notesLabel}
           </label>
           <textarea
             id="referral-notes"
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Optional context such as preferred language or safe hours..."
+            placeholder={t.notesPlaceholder}
             className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
           />
         </div>
 
         <fieldset className="space-y-3 rounded-md border border-stone-200 bg-stone-50 p-4 text-xs text-stone-700">
           <legend className="px-1 font-semibold text-stone-900">
-            Explicit consent
+            {t.consentLegend}
           </legend>
 
           <label className="flex cursor-pointer items-start gap-2.5">
@@ -369,9 +372,10 @@ function ReferralFormContent() {
               className="mt-0.5 h-4 w-4 accent-purple-800"
             />
             <span>
-              <strong className="text-stone-900">Required:</strong> I consent to
-              share this anonymous referral request with the selected support
-              service.
+              <strong className="text-stone-900">
+                {t.consentRequiredPrefix}
+              </strong>{" "}
+              {t.consentRequiredText}
             </span>
           </label>
 
@@ -382,10 +386,7 @@ function ReferralFormContent() {
               onChange={(e) => setConsentHew(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-purple-800"
             />
-            <span>
-              I consent to discreet coordination by a trained Health Extension
-              Worker (HEW).
-            </span>
+            <span>{t.consentHewText}</span>
           </label>
 
           <label className="flex cursor-pointer items-start gap-2.5">
@@ -395,9 +396,7 @@ function ReferralFormContent() {
               onChange={(e) => setConsentNoDevice(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-purple-800"
             />
-            <span>
-              I understand that no personal phone number or device data is stored.
-            </span>
+            <span>{t.consentNoDeviceText}</span>
           </label>
         </fieldset>
 
@@ -406,23 +405,22 @@ function ReferralFormContent() {
           disabled={submitting || loadingServices}
           className="w-full rounded-md bg-purple-800 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? "Submitting referral..." : "Submit consent-based referral"}
+          {submitting ? t.submittingReferral : t.submitReferralBtn}
         </button>
       </form>
     </div>
   );
 }
 
-export default function SupportReferralPage() {
+function ReferralPageWrapper() {
+  const { locale } = useTeam5I18n();
+  const t = TEAM5_TEXT[locale];
   return (
-    <SupportShell
-      title="Request a referral"
-      subtitle="Choose your region and area to see nearest immediate help right away, or submit a consent-based anonymous referral (MLU-XXXX)."
-    >
+    <SupportShell title={t.referralTitle} subtitle={t.referralSubtitle}>
       <Suspense
         fallback={
           <div className="max-w-2xl rounded-lg border border-stone-200 bg-white p-8 text-center text-sm text-stone-500">
-            Loading referral form...
+            {t.loadingForm}
           </div>
         }
       >
@@ -430,4 +428,8 @@ export default function SupportReferralPage() {
       </Suspense>
     </SupportShell>
   );
+}
+
+export default function SupportReferralPage() {
+  return <ReferralPageWrapper />;
 }

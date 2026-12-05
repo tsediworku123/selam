@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { createContext, useContext, useSyncExternalStore } from "react";
 
@@ -8,7 +8,7 @@ const STORAGE_KEY = "mulu_hew_lang_v1";
 
 export const HEW_DICT = {
   en: {
-    brandName: "Mulu",
+    brandName: "Tila",
     dashboardTitle: "Responder Dashboard",
     live: "Live",
     demoLive: "Demo Live",
@@ -23,7 +23,7 @@ export const HEW_DICT = {
       notifications: "Notifications",
     },
     login: {
-      title: "Mulu HEW Portal",
+      title: "Tila HEW Portal",
       subtitle: "Health Extension Worker Responder Login",
       notice:
         "Simulated Responder Dashboard (Hackathon Demo). Only authorized responders may access consented reports shared with their unit.",
@@ -143,13 +143,13 @@ export const HEW_DICT = {
     },
   },
   am: {
-    brandName: "ሙሉ",
+    brandName: "ጥላ",
     dashboardTitle: "የጤና ኤክስቴንሽን ምላሽ ሰጪ ዳሽቦርድ",
     live: "ቀጥታ",
     demoLive: "ማሳያ ቀጥታ",
     signOut: "ውጣ",
     safetyBanner:
-      "የሙሉ የማሳያ የጤና ኤክስቴንሽን መረብ (ፕሮቶታይፕ) — የጂፒኤስ ክትትል የለም፣ የተጎጂ ስልክ ቁጥር አይቀመጥም፣ የመጠለያ አድራሻ በሚስጥር ይያዛል።",
+      "የጥላ የማሳያ የጤና ኤክስቴንሽን መረብ (ፕሮቶታይፕ) — የጂፒኤስ ክትትል የለም፣ የተጎጂ ስልክ ቁጥር አይቀመጥም፣ የመጠለያ አድራሻ በሚስጥር ይያዛል።",
     nav: {
       overview: "አጠቃላይ እይታ",
       alerts: "የቀጥታ ማስጠንቀቂያዎች",
@@ -158,7 +158,7 @@ export const HEW_DICT = {
       notifications: "ማሳወቂያዎች",
     },
     login: {
-      title: "የሙሉ HEW መግቢያ",
+      title: "የጥላ HEW መግቢያ",
       subtitle: "የጤና ኤክስቴንሽን ሰራተኛ መግቢያ",
       notice:
         "የማሳያ ምላሽ ሰጪ ዳሽቦርድ። የተፈቀደላቸው ምላሽ ሰጪዎች ብቻ ለክፍላቸው የተጋሩ ሪፖርቶችን ማየት ይችላሉ።",

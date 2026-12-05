@@ -1,21 +1,23 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
+  BriefcaseMedical,
   HeartHandshake,
-  LayoutDashboard,
-  MessageCircle,
   Phone,
   ShieldAlert,
+  Umbrella,
 } from "lucide-react";
 
 const links = [
-  { href: "/", label: "Home", icon: null },
+  { href: "/tila-home", label: "Home", icon: null },
+  { href: "/recipes", label: "Recipes", icon: BookOpen },
   { href: "/ussd-sim", label: "USSD Simulator", icon: Phone },
   { href: "/flash-sos", label: "Flash SOS", icon: ShieldAlert },
-  { href: "/sms-simulator", label: "SMS Chat", icon: MessageCircle },
-  { href: "/dashboard", label: "Partner Dashboard", icon: LayoutDashboard },
+  { href: "/support/services", label: "Support Services", icon: HeartHandshake },
+  { href: "/hew-dashboard", label: "HEW Dashboard", icon: BriefcaseMedical },
 ];
 
 export default function Navbar() {
@@ -24,8 +26,8 @@ export default function Navbar() {
   return (
     <header className="site-header">
       <div className="nav-inner page-shell">
-        <Link aria-label="Tila home" className="brand" href="/">
-          <span className="brand-mark"><HeartHandshake size={21} /></span>
+        <Link aria-label="Tila home" className="brand" href="/tila-home">
+          <span className="brand-mark"><Umbrella size={21} /></span>
           <span className="brand-name">Tila<span>.</span></span>
         </Link>
         <nav aria-label="Main navigation" className="main-nav">

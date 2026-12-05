@@ -5,7 +5,11 @@ import { useEffect, useMemo, useState } from "react";
 import { SupportShell } from "@/components/team5/SupportShell";
 import { fetchServices } from "@/lib/team5/api";
 import {
-  CATEGORY_LABELS,
+  TEAM5_CATEGORY_LABELS,
+  TEAM5_TEXT,
+  useTeam5I18n,
+} from "@/lib/team5/i18n";
+import {
   ETHIOPIA_REGIONS,
   type ServiceCategory,
   type SupportService,
@@ -72,6 +76,10 @@ function matchScore(
 }
 
 export default function SupportServicesPage() {
+  const { locale } = useTeam5I18n();
+  const t = TEAM5_TEXT[locale];
+  const catLabels = TEAM5_CATEGORY_LABELS[locale];
+
   const [allServices, setAllServices] = useState<SupportService[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +120,6 @@ export default function SupportServicesPage() {
     [region]
   );
 
-  // Filter by selected region (always keeping National 24/7 services) and sort nearest area first
   const services = useMemo(() => {
     const filtered =
       region === "all"
@@ -128,7 +135,6 @@ export default function SupportServicesPage() {
     );
   }, [allServices, region, area]);
 
-  // Nearest immediate contacts (Police, One-Stop Centres, Medical/Ambulance, Hotlines) shown when location is chosen
   const immediateNearby = useMemo(() => {
     if (region === "all" && !area.trim()) return [];
     return services
@@ -143,11 +149,7 @@ export default function SupportServicesPage() {
   }, [services, region, area]);
 
   return (
-    <SupportShell
-      title="Support service directory"
-      subtitle="Choose your region and area to see the nearest police stations, One-Stop Centres, and support organizations immediately—no approval needed."
-    >
-      {/* Search and manual location filters */}
+    <SupportShell title={t.servicesTitle} subtitle={t.servicesSubtitle}>
       <section className="mb-6 rounded-lg border border-stone-200 bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
@@ -155,7 +157,7 @@ export default function SupportServicesPage() {
               htmlFor="region-select"
               className="mb-1 block text-xs font-medium text-stone-700"
             >
-              1. Your region
+              {t.regionLabel}
             </label>
             <select
               id="region-select"
@@ -166,7 +168,7 @@ export default function SupportServicesPage() {
               }}
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             >
-              <option value="all">All regions</option>
+              <option value="all">{t.allRegions}</option>
               {ETHIOPIA_REGIONS.map((r) => (
                 <option key={r} value={r}>
                   {r}
@@ -180,7 +182,7 @@ export default function SupportServicesPage() {
               htmlFor="area-input"
               className="mb-1 block text-xs font-medium text-stone-700"
             >
-              2. Nearest area / sub-city (optional)
+              {t.areaLabel}
             </label>
             <input
               id="area-input"
@@ -188,7 +190,7 @@ export default function SupportServicesPage() {
               list="area-suggestions"
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              placeholder="e.g. Bole, Kirkos, Hawassa..."
+              placeholder={t.areaPlaceholder}
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             />
             <datalist id="area-suggestions">
@@ -203,14 +205,14 @@ export default function SupportServicesPage() {
               htmlFor="service-search"
               className="mb-1 block text-xs font-medium text-stone-700"
             >
-              3. Search keyword
+              {t.searchLabel}
             </label>
             <input
               id="service-search"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Police, EWLA, 7711, ambulance..."
+              placeholder={t.searchPlaceholder}
               className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700"
             />
           </div>
@@ -230,7 +232,7 @@ export default function SupportServicesPage() {
                     : "bg-stone-100 text-stone-700 hover:bg-purple-50 hover:text-purple-900"
                 }`}
               >
-                {cat === "all" ? "All" : CATEGORY_LABELS[cat]}
+                {cat === "all" ? t.allCategories : catLabels[cat]}
               </button>
             );
           })}
@@ -242,21 +244,20 @@ export default function SupportServicesPage() {
               onChange={(e) => setReferralsOnly(e.target.checked)}
               className="h-3.5 w-3.5 rounded border-stone-300 accent-purple-800"
             />
-            Accepts online referrals
+            {t.acceptsOnlineOnly}
           </label>
         </div>
       </section>
 
-      {/* Immediate help panel when a location is chosen */}
       {immediateNearby.length > 0 ? (
         <section className="mb-6 rounded-lg border border-purple-200 bg-purple-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-purple-950">
-              Immediate help near {area.trim() ? `${area.trim()}, ` : ""}
-              {region === "all" ? "your area" : region} (no waiting or approval needed)
+              {t.immediateHelpTitle} {area.trim() ? `${area.trim()}, ` : ""}
+              {region === "all" ? t.yourArea : region} {t.noApprovalNeeded}
             </h2>
             <span className="text-xs font-medium text-purple-800">
-              Emergency: 911 · Police: 991 · Ambulance: 907 · EWLA: 7711
+              {t.emergencySummary}
             </span>
           </div>
 
@@ -271,7 +272,7 @@ export default function SupportServicesPage() {
                     {svc.name}
                   </span>
                   <span className="text-[11px] font-medium text-purple-800">
-                    {CATEGORY_LABELS[svc.category]}
+                    {catLabels[svc.category]}
                   </span>
                 </div>
                 <p className="mt-1 text-stone-600">
@@ -279,7 +280,7 @@ export default function SupportServicesPage() {
                 </p>
                 {svc.phone ? (
                   <p className="mt-1 font-mono font-semibold text-stone-900">
-                    Call: {svc.phone}
+                    {t.callLabel} {svc.phone}
                   </p>
                 ) : null}
               </div>
@@ -288,10 +289,9 @@ export default function SupportServicesPage() {
         </section>
       ) : null}
 
-      {/* Results */}
       {loading ? (
         <div className="rounded-lg border border-stone-200 bg-white p-8 text-center text-sm text-stone-500">
-          Loading support services...
+          {t.loadingServices}
         </div>
       ) : error ? (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -299,7 +299,7 @@ export default function SupportServicesPage() {
         </div>
       ) : services.length === 0 ? (
         <div className="rounded-lg border border-stone-200 bg-white p-8 text-center text-sm text-stone-500">
-          No services match your current filters.
+          {t.noMatches}
         </div>
       ) : (
         <div className="space-y-3">
@@ -324,7 +324,7 @@ export default function SupportServicesPage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wide text-purple-800">
-                      {CATEGORY_LABELS[service.category]}
+                      {catLabels[service.category]}
                     </span>
                     <span className="text-stone-300">·</span>
                     <span className="text-xs text-stone-500">
@@ -335,7 +335,7 @@ export default function SupportServicesPage() {
                     </span>
                     {isNearestAreaMatch ? (
                       <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[11px] font-medium text-purple-900">
-                        Nearest match
+                        {t.nearestMatch}
                       </span>
                     ) : null}
                   </div>
@@ -348,8 +348,8 @@ export default function SupportServicesPage() {
                     }`}
                   >
                     {service.category === "pheoc"
-                      ? "Public health line (not police)"
-                      : "Verified contact"}
+                      ? t.pheocBadge
+                      : t.verifiedBadge}
                   </span>
                 </div>
 
@@ -370,16 +370,16 @@ export default function SupportServicesPage() {
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span>
                       <strong className="font-medium text-stone-800">
-                        Location:
+                        {t.locationLabel}
                       </strong>{" "}
                       {isShelter
-                        ? "Hidden for safety (HEW-coordinated)"
-                        : service.public_location_note || "See details"}
+                        ? t.shelterHiddenShort
+                        : service.public_location_note || t.seeDetails}
                     </span>
                     {service.hours ? (
                       <span>
                         <strong className="font-medium text-stone-800">
-                          Hours:
+                          {t.hoursLabel}
                         </strong>{" "}
                         {service.hours}
                       </span>
@@ -387,7 +387,7 @@ export default function SupportServicesPage() {
                     {service.phone ? (
                       <span>
                         <strong className="font-medium text-stone-800">
-                          Phone:
+                          {t.phoneLabel}
                         </strong>{" "}
                         <span className="font-mono font-medium text-stone-900">
                           {service.phone}
@@ -401,7 +401,7 @@ export default function SupportServicesPage() {
                       href={`/support/services/${service.id}`}
                       className="rounded-md border border-stone-300 px-3 py-1.5 font-medium text-stone-700 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900"
                     >
-                      Details
+                      {t.detailsBtn}
                     </Link>
 
                     {service.accepts_referrals ? (
@@ -409,11 +409,11 @@ export default function SupportServicesPage() {
                         href={`/support/referral?serviceId=${service.id}`}
                         className="rounded-md bg-purple-800 px-3 py-1.5 font-medium text-white transition hover:bg-purple-700"
                       >
-                        Request referral
+                        {t.requestReferralBtn}
                       </Link>
                     ) : (
                       <span className="text-[11px] text-stone-500">
-                        Call directly
+                        {t.callDirectly}
                       </span>
                     )}
                   </div>
