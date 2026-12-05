@@ -64,7 +64,7 @@ export default function HomePage() {
             <RecipeImage
               src={HERO_IMAGE.src}
               alt={HERO_IMAGE.alt}
-              label="Ethiopian home platter"
+              label="Doro wat"
             />
           </div>
         </div>

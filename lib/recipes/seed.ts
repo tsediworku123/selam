@@ -8,8 +8,8 @@ export const RECIPE_CATEGORIES: RecipeCategory[] = [
 ];
 
 export const HERO_IMAGE = {
-  src: "/images/recipes/hero-platter.jpg",
-  alt: "Ethiopian platter with injera, wats, and spiced vegetables",
+  src: "/images/recipes/doro-wat.jpg",
+  alt: "Doro wat served in a clay bowl with hard-boiled eggs and injera",
 };
 
 export const SEED_RECIPES: Recipe[] = [
