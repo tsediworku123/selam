@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -56,7 +56,7 @@ export default function UnifiedReportForm() {
     if (reportDraft.incidentTimeframe) {
       return parseDateAndTime(reportDraft.incidentTimeframe);
     }
-    return { date: getLocalDateIso(), time: getLocalTimeHm() };
+    return { date: '', time: '' };
   }, [reportDraft.incidentTimeframe]);
 
   const initialLoc = useMemo(
@@ -66,6 +66,7 @@ export default function UnifiedReportForm() {
 
   const [incidentDate, setIncidentDate] = useState(initialDate.date);
   const [incidentTime, setIncidentTime] = useState(initialDate.time);
+  const [todayIso, setTodayIso] = useState('');
   const [region, setRegion] = useState(initialLoc.region);
   const [subArea, setSubArea] = useState(initialLoc.subArea);
   const [locationDetail, setLocationDetail] = useState(initialLoc.detail);
@@ -82,6 +83,7 @@ export default function UnifiedReportForm() {
   }, []);
 
   useEffect(() => {
+    setTodayIso((prev) => prev || getLocalDateIso());
     const patch: Partial<typeof reportDraft> = {};
     if (!reportDraft.categorySlug) {
       patch.categorySlug = 'physical-violence';
@@ -90,11 +92,12 @@ export default function UnifiedReportForm() {
     if (!reportDraft.incidentSummary.trim()) {
       patch.incidentSummary = getSuggestedDescription(targetCategory);
     }
-    if (!reportDraft.incidentTimeframe && initialDate.date) {
-      patch.incidentTimeframe = formatDateAndTime(
-        initialDate.date,
-        initialDate.time
-      );
+    if (!reportDraft.incidentTimeframe) {
+      const defaultDate = initialDate.date || getLocalDateIso();
+      const defaultTime = initialDate.time || getLocalTimeHm();
+      setIncidentDate((prev) => prev || defaultDate);
+      setIncidentTime((prev) => prev || defaultTime);
+      patch.incidentTimeframe = formatDateAndTime(defaultDate, defaultTime);
     }
     if (Object.keys(patch).length > 0) {
       updateReportDraft(patch);
@@ -114,7 +117,6 @@ export default function UnifiedReportForm() {
     }
   }, [vaultSession, refreshVaultEvidence]);
 
-  const todayIso = getLocalDateIso();
   const subAreas = region ? REGION_OPTIONS[region] ?? [] : [];
   const activeCategory = reportDraft.categorySlug || 'physical-violence';
   const quickPrompts = getCategoryQuickPrompts(activeCategory);
@@ -443,7 +445,7 @@ export default function UnifiedReportForm() {
             <input
               id="report-date"
               type="date"
-              max={todayIso}
+              max={todayIso || undefined}
               value={incidentDate}
               onChange={(e) => syncDate(e.target.value, incidentTime)}
               className="mt-1 w-full rounded-xl border border-[#dcd0fb] bg-[#faf8fe] px-3.5 py-2 text-sm text-[#1e1433]"

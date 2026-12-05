@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ConditionalNavbar } from "@/components/ConditionalNavbar";
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ReportProvider>
-          <ConditionalNavbar />
+          <Suspense fallback={null}>
+            <ConditionalNavbar />
+          </Suspense>
           {children}
         </ReportProvider>
       </body>
