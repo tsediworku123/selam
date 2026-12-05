@@ -836,7 +836,21 @@ export default function UssdSimulatorPage() {
       ? `${selectedTip}\n\n0. Back`
       : "GBV Awareness & Rights:\n\n1. Your legal rights (Ethiopia)\n2. Medical & 72h evidence care\n3. Phone & privacy safety\n4. Safety & support plan\n0. Back";
   } else if (currentScreen === 9) {
-    screenText = `Emergency contact phone:\n[ ${emergencyPhone} ]\nEnter the number support can safely use to contact you.\nPress Select to submit the emergency report.`;
+    const policeMatches = helpServices
+      .filter(
+        (s) =>
+          s.category.toLowerCase().includes("police") ||
+          s.name.toLowerCase().includes("police") ||
+          s.category.toLowerCase() === "medical"
+      )
+      .slice(0, 3);
+    const policeLines =
+      policeMatches.length > 0
+        ? policeMatches
+            .map((s) => `• ${s.name}: ${s.phone ?? "See directory"}`)
+            .join("\n")
+        : "• National Emergency: 911 | Police: 991\n• Ambulance: 907";
+    screenText = `Nearest Emergency Numbers (${selectedCity}):\n${policeLines}\n\nYour safe callback phone:\n[ ${emergencyPhone} ]\nPress Select to submit.`;
   }
 
   return (
