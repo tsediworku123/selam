@@ -1,4 +1,5 @@
-﻿import { Suspense } from "react";
+"use client"
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
