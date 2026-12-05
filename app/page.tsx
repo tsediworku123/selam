@@ -1,68 +1,214 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSupportStore } from '@/lib/support/store';
+
+export default function HomePage() {
+  const router = useRouter();
+  const { resetReportDraft, quickExit } = useSupportStore();
+
+  function openReportPage() {
+    resetReportDraft();
+    router.push('/support/report/category');
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-[#f6f4fc] text-[#1e1433] [background-image:radial-gradient(circle_at_10%_8%,rgba(91,50,163,0.10),transparent_42%),radial-gradient(circle_at_90%_85%,rgba(20,184,166,0.10),transparent_44%)]">
+      <header className="sticky top-0 z-40 border-b border-[#e5ddf8] bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#efeafd] text-[#4c2889] ring-1 ring-[#ddd2fb]">
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                aria-hidden="true"
+              >
+                <path d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z" />
+                <path d="M9.5 11.5a2.5 2.5 0 0 1 2.5-2.5c.9 0 1.7.5 2 1.2.3-.7 1.1-1.2 2-1.2a2.5 2.5 0 0 1 0 5c-1 1.2-2.8 2.6-4 3.5-1.2-.9-3-2.3-4-3.5" />
+              </svg>
+            </span>
+            <span className="text-base font-bold tracking-tight text-[#1e1433]">
+              SafeSpace
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-7 text-sm font-medium text-[#544a6b] md:flex"
+          >
+            <Link
+              href="/support/report/category"
+              className="transition hover:text-[#4c2889]"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Report Incident
+            </Link>
+            <Link
+              href="/support/vault"
+              className="transition hover:text-[#4c2889]"
             >
-              Learning
-            </a>{" "}
-            center.
+              Private Vault
+            </Link>
+            <Link
+              href="/support/track"
+              className="transition hover:text-[#4c2889]"
+            >
+              Track Status
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={quickExit}
+              className="rounded-full border border-[#dcd0fb] bg-white px-4 py-2 text-xs font-semibold text-[#24183b] transition hover:bg-[#f4f0fd]"
+            >
+              Quick Exit
+            </button>
+            <button
+              type="button"
+              onClick={openReportPage}
+              className="rounded-full bg-[#4c2889] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3d1f70]"
+            >
+              Report Incident
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl space-y-10 px-5 py-10 sm:py-14">
+        <section className="grid items-center gap-8 rounded-3xl border border-[#e3daf6] bg-white/95 p-7 shadow-sm sm:p-10 lg:grid-cols-[1.2fr_0.9fr]">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#e6f7f4] px-3.5 py-1 text-xs font-semibold text-[#0f766e]">
+              <span className="h-2 w-2 rounded-full bg-[#14b8a6]" />
+              Private Evidence Vault &amp; Confidential Reporting
+            </span>
+
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight text-[#1e1433] sm:text-5xl">
+              You are
+              <br />
+              <span className="text-[#4c2889]">not alone.</span>
+            </h1>
+
+            <p className="mt-3 text-lg font-medium text-[#3d2d5c]">
+              Report. Preserve evidence. Move at your own pace.
+            </p>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5d5375]">
+              Save photos, videos, audio, or documents in a private vault
+              without submitting a report, or submit a confidential report on
+              one simple page whenever you choose.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={openReportPage}
+                className="rounded-full bg-[#4c2889] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3d1f70]"
+              >
+                Report Incident
+              </button>
+              <Link
+                href="/support/vault"
+                className="rounded-full border border-[#dcd0fb] bg-[#f4f0fd] px-6 py-3 text-sm font-semibold text-[#4c2889] transition hover:bg-[#ebe3fc]"
+              >
+                Private Vault
+              </Link>
+              <Link
+                href="/support/track"
+                className="rounded-full border border-[#bceae3] bg-[#eaf8f6] px-5 py-3 text-sm font-semibold text-[#0f766e] transition hover:bg-[#d9f3ef]"
+              >
+                Track Status
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-3xl bg-gradient-to-br from-[#efeafd] via-[#f7f5fc] to-[#dff4f0] p-6 ring-1 ring-[#e3daf6]">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#4c2889] text-white shadow-sm">
+                <svg
+                  className="h-6 w-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#1e1433]">
+                  You&apos;re safe here.
+                </p>
+                <p className="text-xs text-[#5d5375]">
+                  Memory-only browser session · No tracking cookies
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-2.5">
+              <div className="rounded-2xl bg-white/90 px-4 py-3 text-xs text-[#3d2d5c] shadow-xs">
+                <strong className="text-[#4c2889]">Private Vault:</strong>{' '}
+                Capture and keep evidence privately without submitting a report.
+              </div>
+              <div className="rounded-2xl bg-white/90 px-4 py-3 text-xs text-[#3d2d5c] shadow-xs">
+                <strong className="text-[#0f766e]">One-Page Report:</strong>{' '}
+                Submit with new evidence, saved vault items, or no evidence.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="grid gap-5 md:grid-cols-2">
+          <button
+            type="button"
+            onClick={openReportPage}
+            className="group rounded-3xl border border-[#dcd0fb] bg-white p-6 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-[#4c2889]"
+          >
+            <h2 className="text-lg font-bold text-[#1e1433]">
+              Report an Incident
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#5d5375]">
+              Everything on one normal page: select a category, adjust the
+              suggested details, optionally attach or capture evidence, and
+              submit or save to your vault.
+            </p>
+            <span className="mt-4 inline-block text-xs font-semibold text-[#4c2889] group-hover:underline">
+              Open Report Page →
+            </span>
+          </button>
+
+          <Link
+            href="/support/vault"
+            className="group rounded-3xl border border-[#bceae3] bg-[#eaf8f6] p-6 transition hover:-translate-y-0.5 hover:border-[#0f766e]"
+          >
+            <h2 className="text-lg font-bold text-[#1e1433]">
+              Private Evidence Vault
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#2d5753]">
+              Preserve photos, videos, audio recordings, or documents safely in
+              private cloud storage without submitting a formal report.
+            </p>
+            <span className="mt-4 inline-block text-xs font-semibold text-[#0f766e] group-hover:underline">
+              Open Private Vault →
+            </span>
+          </Link>
+        </section>
+
+        <section className="rounded-3xl border border-[#e3daf6] bg-white p-6 shadow-xs">
+          <h2 className="text-sm font-bold text-[#1e1433]">
+            Privacy &amp; Device Safety Limitations
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[#5d5375]">
+            This app stores zero data in browser storage, cookies, or automatic
+            location APIs. Quick Exit clears in-memory state immediately, though
+            it cannot erase browser history, OS photo gallery files, or network
+            logs on shared devices.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </section>
       </main>
     </div>
   );

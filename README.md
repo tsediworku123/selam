@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tela
+
+A Next.js 16 + React 19 + Tailwind CSS v4 + Supabase application.
+
+## Prerequisites
+
+- Node.js 20.9+
+- npm 10+
+- A Supabase project (for database and authentication)
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Configure environment variables**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   Copy `.env.example` to `.env.local` (already created for local development) and fill in your Supabase project credentials from **Supabase Dashboard -> Project Settings -> API**:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   ```
 
-## Learn More
+3. **Run the development server**
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Available Scripts
 
-## Deploy on Vercel
+- `npm run dev` — Start the Next.js development server (Turbopack)
+- `npm run build` — Build the production bundle
+- `npm run start` — Start the production server
+- `npm run lint` — Run ESLint
+- `npm run typegen` — Generate Next.js route and layout TypeScript types
+- `npm run typecheck` — Generate Next.js types and run `tsc --noEmit`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` — App Router pages, layouts, and global styles
+- `lib/env.ts` — Environment variable validation and helpers
+- `lib/supabase/client.ts` — Browser Supabase client
+- `lib/supabase/server.ts` — Server Component / Route Handler Supabase client
+- `lib/supabase/proxy.ts` — Supabase SSR session refresh helper
+- `proxy.ts` — Next.js 16 request proxy for keeping Supabase auth sessions fresh
+- `public/` — Static assets
