@@ -24,3 +24,29 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@keyframes hewAlertEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hewAlertFlash {
+  0% {
+    background-color: rgba(16, 185, 129, 0.16);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-hew-alert {
+  animation:
+    hewAlertEnter 400ms ease-out,
+    hewAlertFlash 1200ms ease-out;
+}
