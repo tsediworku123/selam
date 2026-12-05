@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -378,7 +378,7 @@ export function DetailsStepView({ mode }: { mode: ReportingMode }) {
     if (reportDraft.incidentTimeframe) {
       return parseDateAndTime(reportDraft.incidentTimeframe);
     }
-    return { date: getLocalDateIso(), time: getLocalTimeHm() };
+    return { date: "", time: "" };
   }, [reportDraft.incidentTimeframe]);
 
   const initialLoc = useMemo(
@@ -392,17 +392,20 @@ export function DetailsStepView({ mode }: { mode: ReportingMode }) {
   const [subArea, setSubArea] = useState(initialLoc.subArea);
   const [locationDetail, setLocationDetail] = useState(initialLoc.detail);
 
-  const todayIso = getLocalDateIso();
+  const [todayIso, setTodayIso] = useState("");
   const subAreas = region ? REGION_OPTIONS[region] ?? [] : [];
   const quickPrompts = getCategoryQuickPrompts(reportDraft.categorySlug);
 
   useEffect(() => {
+    const localDate = getLocalDateIso();
+    const localTime = getLocalTimeHm();
+    setTodayIso(localDate);
+    if (!incidentDate) setIncidentDate(localDate);
+    if (!incidentTime) setIncidentTime(localTime);
+
     const patch: Partial<typeof reportDraft> = { reportingMode: mode };
-    if (!reportDraft.incidentTimeframe && initialDate.date) {
-      patch.incidentTimeframe = formatDateAndTime(
-        initialDate.date,
-        initialDate.time
-      );
+    if (!reportDraft.incidentTimeframe) {
+      patch.incidentTimeframe = formatDateAndTime(localDate, localTime);
     }
     if (!reportDraft.incidentSummary.trim() && reportDraft.categorySlug) {
       patch.incidentSummary = getSuggestedDescription(reportDraft.categorySlug);
