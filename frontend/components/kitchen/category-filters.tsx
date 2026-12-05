@@ -45,9 +45,9 @@ export function CategoryFilters({
             key={item.slug}
             href={buildCategoryHref(item.slug, currentQuery)}
             className={cn(
-              "inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#234638]",
+              "inline-flex h-9 items-center rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6525a8]",
               isActive
-                ? "border-[#234638] bg-[#234638] text-[#FAF6EE]"
+                ? "border-[#6525a8] bg-[#6525a8] text-[#fbfaff]"
                 : "border-[#D8CCBA] bg-white text-[#29231D] hover:bg-[#F1E8DA]"
             )}
           >
@@ -58,3 +58,4 @@ export function CategoryFilters({
     </div>
   );
 }
+

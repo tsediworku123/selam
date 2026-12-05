@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import {
   LogOut,
   Search,
   ShieldCheck,
+  Umbrella,
   Unlock,
   UserCog,
 } from 'lucide-react';
@@ -184,20 +185,26 @@ export default function SupportShell({
   }, [quickExit]);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#f8fafc] text-slate-900 lg:flex-row">
+    <div
+      className="flex min-h-screen w-full flex-col text-[#251a35] lg:flex-row"
+      style={{
+        background:
+          'radial-gradient(ellipse at 96% 0%, rgba(15, 118, 110, 0.055), transparent 32%), linear-gradient(180deg, #fbfaff 0%, #f8f6fb 100%)',
+      }}
+    >
       {/* Left Dashboard Sidebar */}
-      <aside className="sticky top-0 z-20 flex flex-col justify-between border-b border-slate-200 bg-white px-4 py-3.5 lg:static lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
+      <aside className="sticky top-0 z-20 flex flex-col justify-between border-b border-[#e9e3ef] bg-white px-4 py-3.5 lg:static lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
         <div>
           <div className="flex items-center justify-between gap-3 lg:block">
             <Link href="/support" className="group flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#234638] text-white shadow-xs transition group-hover:bg-[#1a352a]">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#6525a8] text-white shadow-xs transition group-hover:bg-[#4b1882]">
+                <Umbrella className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-sm font-bold tracking-tight text-slate-900">
-                  Support Portal
+                <p className="text-sm font-bold tracking-tight text-[#35164f]">
+                  Tila<span className="text-[#0f766e]">.</span> Support
                 </p>
-                <p className="text-[11px] font-medium text-slate-500">
+                <p className="text-[11px] font-medium text-[#617473]">
                   {effectiveMode === 'anonymous'
                     ? 'Anonymous session'
                     : 'Private · PIN protected'}
@@ -228,13 +235,13 @@ export default function SupportShell({
                   href={item.href}
                   className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                     active
-                      ? 'bg-[#234638] text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-[#6525a8] text-white shadow-xs'
+                      : 'text-[#5b6d6c] hover:bg-[#f5effa] hover:text-[#35164f]'
                   }`}
                 >
                   <NavIcon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? 'text-white' : 'text-slate-400'
+                      active ? 'text-white' : 'text-[#8c62b3]'
                     }`}
                     aria-hidden="true"
                   />
@@ -242,12 +249,19 @@ export default function SupportShell({
                 </Link>
               );
             })}
+            <Link
+              href="/support/services"
+              className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-[#0f766e] transition hover:bg-[#f1faf7]"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#0f766e]" aria-hidden="true" />
+              <span>Service Finder</span>
+            </Link>
           </nav>
         </div>
 
-        <div className="mt-6 hidden rounded-xl border border-slate-200 bg-slate-50 p-4 lg:block">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#234638]">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+        <div className="mt-6 hidden rounded-xl border border-[#d7ece6] bg-[#f1faf7] p-4 lg:block">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#0f766e]">
+            <span className="h-2 w-2 rounded-full bg-[#0f766e]" />
             Quick Exit Active
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600">

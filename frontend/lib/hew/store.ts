@@ -351,6 +351,20 @@ export async function fetchConsentedReports(
   mode: "supabase" | "demo",
   orgId: string
 ): Promise<ConsentedReport[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/hew/reports`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { reports?: ConsentedReport[] };
+      if (data.reports && data.reports.length > 0) {
+        return data.reports;
+      }
+    }
+  } catch {
+    // Fallback to direct Supabase or demo seed
+  }
+
   if (mode === "supabase" && isSupabaseConfigured()) {
     try {
       const supabase = createClient();

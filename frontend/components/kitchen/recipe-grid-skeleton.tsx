@@ -9,7 +9,7 @@ export function RecipeGridSkeleton({ count = 3 }: { count?: number }) {
         {Array.from({ length: count }).map((_, index) => (
           <Card
             key={index}
-            className="overflow-hidden border-[#E2D8C8] bg-white p-4"
+            className="overflow-hidden border-[#e9e3ef] bg-white p-4"
           >
             <Skeleton className="aspect-[16/11] w-full rounded-xl" />
             <div className="mt-4 space-y-2.5">
@@ -22,3 +22,4 @@ export function RecipeGridSkeleton({ count = 3 }: { count?: number }) {
     </div>
   );
 }
+

@@ -59,9 +59,9 @@ async function RecipesCatalog({ searchParams }: RecipesPageProps) {
           </div>
         </div>
       ) : (
-        <Card className="flex flex-col items-center justify-center border-[#E2D8C8] bg-white px-6 py-14 text-center">
-          <Search className="size-5 text-[#234638]/75" aria-hidden="true" />
-          <h2 className="mt-3 font-serif text-2xl font-normal text-[#234638]">
+        <Card className="flex flex-col items-center justify-center border-[#e9e3ef] bg-white px-6 py-14 text-center">
+          <Search className="size-5 text-[#6525a8]/75" aria-hidden="true" />
+          <h2 className="mt-3 font-serif text-2xl font-normal text-[#6525a8]">
             No recipes found
           </h2>
           <p className="mt-1.5 text-sm text-[#5C5248]">
@@ -80,10 +80,10 @@ export default function RecipesPage({ searchParams }: RecipesPageProps) {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <div className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96392C]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
           The recipe box
         </p>
-        <h1 className="font-serif text-4xl font-normal text-[#234638] sm:text-5xl">
+        <h1 className="font-serif text-4xl font-normal text-[#6525a8] sm:text-5xl">
           Find a recipe
         </h1>
         <p className="text-sm text-[#5C5248] sm:text-base">
@@ -97,3 +97,4 @@ export default function RecipesPage({ searchParams }: RecipesPageProps) {
     </div>
   );
 }
+

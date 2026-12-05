@@ -50,7 +50,7 @@ async function RecipeDetailContent({ params }: RecipeDetailPageProps) {
     <div className="space-y-12">
       {/* Header / Hero */}
       <div className="grid grid-cols-1 items-center gap-7 md:grid-cols-12 md:gap-10">
-        <div className="aspect-[16/11] overflow-hidden rounded-2xl border border-[#E2D8C8] bg-[#F1E8DA] md:col-span-6">
+        <div className="aspect-[16/11] overflow-hidden rounded-2xl border border-[#e9e3ef] bg-[#F1E8DA] md:col-span-6">
           <RecipeImage
             src={recipe.imagePath}
             alt={recipe.imageAlt}
@@ -59,10 +59,10 @@ async function RecipeDetailContent({ params }: RecipeDetailPageProps) {
         </div>
 
         <div className="space-y-4 md:col-span-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96392C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
             {eyebrow}
           </p>
-          <h1 className="font-serif text-4xl font-normal text-[#234638] sm:text-5xl">
+          <h1 className="font-serif text-4xl font-normal text-[#6525a8] sm:text-5xl">
             {recipe.title}
           </h1>
           <p className="text-sm leading-relaxed text-[#5C5248] sm:text-base">
@@ -81,8 +81,8 @@ async function RecipeDetailContent({ params }: RecipeDetailPageProps) {
 
       {/* Ingredients + Method */}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
-        <Card className="border-[#E2D8C8] bg-white p-6 md:col-span-5">
-          <h2 className="font-serif text-2xl font-normal text-[#234638]">
+        <Card className="border-[#e9e3ef] bg-white p-6 md:col-span-5">
+          <h2 className="font-serif text-2xl font-normal text-[#6525a8]">
             Ingredients
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#29231D]">
@@ -99,17 +99,17 @@ async function RecipeDetailContent({ params }: RecipeDetailPageProps) {
         </Card>
 
         <section className="space-y-5 md:col-span-7">
-          <h2 className="font-serif text-3xl font-normal text-[#234638]">
+          <h2 className="font-serif text-3xl font-normal text-[#6525a8]">
             Method
           </h2>
           <ol className="space-y-5">
             {recipe.steps.map((step, index) => (
               <li key={index} className="flex items-start gap-4">
-                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#DCE9E2] text-xs font-semibold text-[#234638]">
+                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#DCE9E2] text-xs font-semibold text-[#6525a8]">
                   {index + 1}
                 </span>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-[#234638] sm:text-base">
+                  <h3 className="text-sm font-semibold text-[#6525a8] sm:text-base">
                     {step.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-[#5C5248]">
@@ -124,12 +124,12 @@ async function RecipeDetailContent({ params }: RecipeDetailPageProps) {
 
       {/* Related recipes */}
       {related.length > 0 && (
-        <section className="space-y-5 border-t border-[#E2D8C8] pt-10">
+        <section className="space-y-5 border-t border-[#e9e3ef] pt-10">
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96392C]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
               Keep cooking
             </p>
-            <h2 className="font-serif text-2xl font-normal text-[#234638] sm:text-3xl">
+            <h2 className="font-serif text-2xl font-normal text-[#6525a8] sm:text-3xl">
               Related recipes
             </h2>
           </div>
@@ -159,7 +159,7 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <Link
         href="/recipes"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#234638] transition-colors hover:text-[#96392C]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6525a8] transition-colors hover:text-[#0f766e]"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         <span>All recipes</span>
@@ -171,3 +171,4 @@ export default function RecipeDetailPage({ params }: RecipeDetailPageProps) {
     </div>
   );
 }
+

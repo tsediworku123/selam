@@ -80,7 +80,7 @@ export function RecipeSearchBar({
                 setQuery(term);
                 navigateWithQuery(term);
               }}
-              className="cursor-pointer font-semibold text-[#234638] underline-offset-4 hover:text-[#96392C] hover:underline"
+              className="cursor-pointer font-semibold text-[#6525a8] underline-offset-4 hover:text-[#0f766e] hover:underline"
             >
               {term}
             </button>
@@ -90,3 +90,4 @@ export function RecipeSearchBar({
     </div>
   );
 }
+

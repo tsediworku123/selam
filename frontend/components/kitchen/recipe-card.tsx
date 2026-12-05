@@ -22,9 +22,9 @@ export function RecipeCard({ recipe, compact = false }: RecipeCardProps) {
   return (
     <Link
       href={`/recipes/${recipe.slug}`}
-      className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#234638]"
+      className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6525a8]"
     >
-      <Card className="flex h-full flex-col overflow-hidden border-[#E2D8C8] bg-white transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+      <Card className="flex h-full flex-col overflow-hidden border-[#e9e3ef] bg-white transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
         <div className="aspect-[16/11] w-full overflow-hidden bg-[#F1E8DA]">
           <RecipeImage
             src={recipe.imagePath}
@@ -35,10 +35,10 @@ export function RecipeCard({ recipe, compact = false }: RecipeCardProps) {
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#96392C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0f766e]">
             {recipe.categoryLabel}
           </p>
-          <h3 className="mt-1.5 font-serif text-xl font-medium text-[#234638] sm:text-[22px]">
+          <h3 className="mt-1.5 font-serif text-xl font-medium text-[#6525a8] sm:text-[22px]">
             {recipe.title}
           </h3>
           {!compact && (
@@ -55,3 +55,4 @@ export function RecipeCard({ recipe, compact = false }: RecipeCardProps) {
     </Link>
   );
 }
+

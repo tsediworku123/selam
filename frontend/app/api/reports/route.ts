@@ -1,10 +1,15 @@
-﻿import { createHmac, randomInt } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { reportToPayload } from "@/lib/reports/serialization";
+import { submitReport } from "@/lib/reporting/service";
+import type { ReportingMode, SafeContactMethod } from "@/lib/reporting/types";
+import { checkRateLimit, getThrottleKey } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
 import { requirePartner } from "@/lib/supabase/require-partner";
 import { validateNewReport } from "@/lib/reports/validation";
 import type { PartnerReportRow } from "@/lib/supabase/database.types";
+import { requireVaultSession } from "@/lib/vault/auth-request";
 
 const MAX_BODY_BYTES = 8_192;
 const UUID_PATTERN =
@@ -184,6 +189,105 @@ export async function POST(request: Request) {
       { error: "Invalid or oversized request body." },
       { status: 400 },
     );
+  }
+
+  // Handle Team 3 web/vault confidential reporting payloads (origin/report)
+  const record = body as Record<string, unknown>;
+  if (
+    "categorySlug" in record ||
+    "incidentSummary" in record ||
+    "reportingMode" in record
+  ) {
+    const limit = checkRateLimit({
+      key: getThrottleKey(request, "report_submit"),
+      limit: 15,
+      windowMs: 60 * 60 * 1000,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many submissions. Please wait before trying again." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+      );
+    }
+
+    try {
+      const typed = record as {
+        reportingMode?: ReportingMode;
+        categorySlug?: string;
+        incidentSummary?: string;
+        incidentTimeframe?: string;
+        locationText?: string;
+        immediateDanger?: boolean;
+        assistanceRequested?: boolean;
+        discloseIdentity?: boolean;
+        reporterDisplayName?: string;
+        safeContactMethod?: SafeContactMethod;
+        safeContactValue?: string;
+        consentGiven?: boolean;
+        evidenceIds?: string[];
+      };
+
+      const reportingMode: ReportingMode =
+        typed.reportingMode === "registered" ? "registered" : "anonymous";
+
+      let userId: string | null = null;
+      if (reportingMode === "registered") {
+        const supabase = await createSupabaseServerClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) {
+          return NextResponse.json(
+            { error: "Authentication required to submit a registered report." },
+            { status: 401 },
+          );
+        }
+        userId = user.id;
+      }
+
+      const evidenceIds = Array.isArray(typed.evidenceIds)
+        ? typed.evidenceIds.filter((id): id is string => typeof id === "string")
+        : [];
+
+      let vaultId: string | undefined;
+      if (evidenceIds.length > 0) {
+        const vaultSession = requireVaultSession(request);
+        if (!vaultSession) {
+          return NextResponse.json(
+            { error: "Authorized vault session required to attach evidence." },
+            { status: 401 },
+          );
+        }
+        vaultId = vaultSession.vaultId;
+      }
+
+      const result = await submitReport({
+        channel: "web",
+        reportingMode,
+        userId,
+        categorySlug: typed.categorySlug ?? "",
+        incidentSummary: typed.incidentSummary ?? "",
+        incidentTimeframe: typed.incidentTimeframe,
+        locationText: typed.locationText,
+        immediateDanger: Boolean(typed.immediateDanger),
+        assistanceRequested: Boolean(typed.assistanceRequested),
+        discloseIdentity:
+          reportingMode === "registered" ? Boolean(typed.discloseIdentity) : false,
+        reporterDisplayName: typed.reporterDisplayName,
+        safeContactMethod: typed.safeContactMethod,
+        safeContactValue: typed.safeContactValue,
+        consentGiven: Boolean(typed.consentGiven),
+        evidenceIds,
+        vaultId,
+      });
+
+      return NextResponse.json(result, { status: 201 });
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : "Unable to submit report." },
+        { status: 400 },
+      );
+    }
   }
 
   const validation = validateNewReport(body);

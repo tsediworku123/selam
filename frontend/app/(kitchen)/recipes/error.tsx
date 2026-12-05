@@ -18,8 +18,8 @@ export default function RecipesError({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <Card className="flex flex-col items-center border-[#E2D8C8] bg-white px-6 py-12 text-center">
-        <h2 className="font-serif text-2xl font-normal text-[#234638]">
+      <Card className="flex flex-col items-center border-[#e9e3ef] bg-white px-6 py-12 text-center">
+        <h2 className="font-serif text-2xl font-normal text-[#6525a8]">
           Unable to load recipes
         </h2>
         <p className="mt-2 max-w-md text-sm text-[#5C5248]">
@@ -36,3 +36,4 @@ export default function RecipesError({
     </div>
   );
 }
+

@@ -37,13 +37,13 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:space-y-14 sm:px-6 sm:py-10">
       {/* Hero section */}
-      <section className="overflow-hidden rounded-3xl border border-[#E2D8C8] bg-[#F1E8DA]">
+      <section className="overflow-hidden rounded-3xl border border-[#e9e3ef] bg-[#F1E8DA]">
         <div className="grid grid-cols-1 md:grid-cols-12">
           <div className="flex flex-col justify-center space-y-5 p-7 sm:p-10 md:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96392C]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
               From the Ethiopian home kitchen
             </p>
-            <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-tight text-[#234638] sm:text-5xl">
+            <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-tight text-[#6525a8] sm:text-5xl">
               A little taste of home.
             </h1>
             <p className="text-sm leading-relaxed text-[#5C5248] sm:text-base">
@@ -78,10 +78,10 @@ export default function HomePage() {
       {/* Browse by category */}
       <section className="space-y-4">
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96392C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
             The recipe box
           </p>
-          <h2 className="font-serif text-2xl font-normal text-[#234638] sm:text-3xl">
+          <h2 className="font-serif text-2xl font-normal text-[#6525a8] sm:text-3xl">
             Browse by category
           </h2>
         </div>
@@ -91,11 +91,11 @@ export default function HomePage() {
             <Link
               key={slug}
               href={`/recipes?category=${slug}`}
-              className="group flex items-center justify-between rounded-xl border border-[#E2D8C8] bg-white px-4 py-3.5 text-sm font-medium text-[#29231D] transition-colors hover:border-[#234638]/40 hover:bg-[#F1E8DA]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#234638]"
+              className="group flex items-center justify-between rounded-xl border border-[#e9e3ef] bg-white px-4 py-3.5 text-sm font-medium text-[#29231D] transition-colors hover:border-[#6525a8]/40 hover:bg-[#F1E8DA]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6525a8]"
             >
               <span className="inline-flex items-center gap-2.5">
                 <Icon
-                  className="size-4 text-[#96392C] transition-transform group-hover:scale-105"
+                  className="size-4 text-[#0f766e] transition-transform group-hover:scale-105"
                   aria-hidden="true"
                 />
                 <span>{name}</span>
@@ -112,10 +112,10 @@ export default function HomePage() {
       {/* Featured recipes */}
       <section className="space-y-5">
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96392C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
             Enat’s picks
           </p>
-          <h2 className="font-serif text-2xl font-normal text-[#234638] sm:text-3xl">
+          <h2 className="font-serif text-2xl font-normal text-[#6525a8] sm:text-3xl">
             On the table
           </h2>
           <p className="text-sm text-[#5C5248]">
@@ -139,3 +139,4 @@ export default function HomePage() {
     </div>
   );
 }
+

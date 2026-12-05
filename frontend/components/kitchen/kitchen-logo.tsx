@@ -17,8 +17,8 @@ export function KitchenLogo({
         className={cn(
           "inline-flex size-8 items-center justify-center rounded-lg",
           isFooter
-            ? "bg-[#FAF6EE] text-[#234638]"
-            : "bg-[#234638] text-[#FAF6EE]"
+            ? "bg-[#fbfaff] text-[#6525a8]"
+            : "bg-[#6525a8] text-[#fbfaff]"
         )}
         aria-hidden="true"
       >
@@ -41,7 +41,7 @@ export function KitchenLogo({
       <span
         className={cn(
           "font-serif text-lg font-medium tracking-tight sm:text-xl",
-          isFooter ? "text-[#FAF6EE]" : "text-[#234638]"
+          isFooter ? "text-[#fbfaff]" : "text-[#6525a8]"
         )}
       >
         Enat’s Kitchen
@@ -49,3 +49,4 @@ export function KitchenLogo({
     </span>
   );
 }
+

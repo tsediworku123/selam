@@ -28,7 +28,7 @@ export function RecipeImage({ src, alt, label, className }: RecipeImageProps) {
           className
         )}
       >
-        <div className="flex size-10 items-center justify-center rounded-full bg-[#FAF6EE]/80 text-[#96392C]">
+        <div className="flex size-10 items-center justify-center rounded-full bg-[#fbfaff]/80 text-[#0f766e]">
           <UtensilsCrossed className="size-4.5" aria-hidden="true" />
         </div>
         <span className="font-serif text-sm text-[#29231D]/80">
@@ -48,3 +48,4 @@ export function RecipeImage({ src, alt, label, className }: RecipeImageProps) {
     />
   );
 }
+

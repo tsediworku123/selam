@@ -72,8 +72,8 @@ export function DiscreetTrigger({ className }: { className?: string }) {
       onBlur={clearPress}
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
-        "inline-flex size-8 select-none items-center justify-center rounded-full text-[#FAF6EE]/65 transition-all hover:text-[#FAF6EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF6EE]/60",
-        holding && "scale-90 text-[#FAF6EE]",
+        "inline-flex size-8 select-none items-center justify-center rounded-full text-[#fbfaff]/65 transition-all hover:text-[#fbfaff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbfaff]/60",
+        holding && "scale-90 text-[#fbfaff]",
         className
       )}
     >
@@ -92,3 +92,4 @@ export function DiscreetTrigger({ className }: { className?: string }) {
     </button>
   );
 }
+
