@@ -23,6 +23,16 @@ import {
 import { scanUploadedBuffer } from '../lib/security/malware-scan.ts';
 import { validateReportInput } from '../lib/reporting/types.ts';
 import {
+  composeUsernamePinSecret,
+  normalizeUsername,
+  validatePinRegistrationInput,
+} from '../lib/support/pin-validation.ts';
+import {
+  createSignedSupportToken,
+  readSignedSupportPayload,
+  verifySignedSupportToken,
+} from '../lib/support/session.ts';
+import {
   clearSession,
   getSession,
   hasSession,
@@ -166,6 +176,45 @@ test('report validation enforces consent, allows reporting without evidence, and
   assert.equal(evidenceWithoutVault.ok, false);
 });
 
+test('dual-mode reporting validation checks registered userId, anonymous independence, and safeContactValue bounds', () => {
+  const registeredWithoutUser = validateReportInput({
+    reportingMode: 'registered',
+    categorySlug: 'physical-violence',
+    incidentSummary: 'Registered report missing authenticated user.',
+    consentGiven: true,
+  });
+  assert.equal(registeredWithoutUser.ok, false);
+
+  const registeredValidPrivate = validateReportInput({
+    reportingMode: 'registered',
+    userId: '22222222-2222-4222-8222-222222222222',
+    discloseIdentity: false,
+    categorySlug: 'physical-violence',
+    incidentSummary: 'Registered report submitted without disclosing identity.',
+    consentGiven: true,
+    evidenceIds: [],
+  });
+  assert.equal(registeredValidPrivate.ok, true);
+
+  const anonymousMinimal = validateReportInput({
+    reportingMode: 'anonymous',
+    categorySlug: 'other',
+    incidentSummary: 'Anonymous incident without personal info or evidence.',
+    consentGiven: true,
+  });
+  assert.equal(anonymousMinimal.ok, true);
+
+  const oversizedContact = validateReportInput({
+    reportingMode: 'anonymous',
+    categorySlug: 'digital-harassment',
+    incidentSummary: 'Checking safe contact value length enforcement.',
+    safeContactMethod: 'phone',
+    safeContactValue: 'x'.repeat(161),
+    consentGiven: true,
+  });
+  assert.equal(oversizedContact.ok, false);
+});
+
 test('in-memory handoff session stores and clears cleanly', () => {
   clearSession();
   assert.equal(hasSession(), false);
@@ -175,4 +224,60 @@ test('in-memory handoff session stores and clears cleanly', () => {
   clearSession();
   assert.equal(hasSession(), false);
   assert.equal(getSession(), null);
+});
+
+test('username + 4-digit PIN validation and session tokens enforce security rules', async () => {
+  assert.equal(normalizeUsername('  Maya   Tesfaye  '), 'maya tesfaye');
+
+  const shortUsername = validatePinRegistrationInput({
+    username: 'a',
+    pin: '1234',
+    confirmPin: '1234',
+  });
+  assert.equal(shortUsername.ok, false);
+
+  const mismatch = validatePinRegistrationInput({
+    username: 'mmmmm',
+    pin: '1234',
+    confirmPin: '4321',
+  });
+  assert.equal(mismatch.ok, false);
+
+  const nonDigitPin = validatePinRegistrationInput({
+    username: 'mmmmm',
+    pin: '12ab',
+    confirmPin: '12ab',
+  });
+  assert.equal(nonDigitPin.ok, false);
+
+  const valid = validatePinRegistrationInput({
+    username: 'mmmmm',
+    pin: '4829',
+    confirmPin: '4829',
+  });
+  assert.equal(valid.ok, true);
+  if (valid.ok) {
+    const composed = composeUsernamePinSecret(valid.normalizedUsername, valid.pin);
+    const hashed = await hashSecret(composed);
+    assert.equal(await verifySecret(composed, hashed.hash, hashed.salt), true);
+    assert.equal(
+      await verifySecret(
+        composeUsernamePinSecret(valid.normalizedUsername, '0000'),
+        hashed.hash,
+        hashed.salt
+      ),
+      false
+    );
+  }
+
+  const token = createSignedSupportToken({ mode: 'registered', username: 'mmmmm' });
+  assert.equal(verifySignedSupportToken(token), true);
+  assert.equal(readSignedSupportPayload(token)?.mode, 'registered');
+  assert.equal(readSignedSupportPayload(token)?.username, 'mmmmm');
+  assert.equal(verifySignedSupportToken(`${token.slice(0, -2)}zz`), false);
+
+  const anonToken = createSignedSupportToken({ mode: 'anonymous' });
+  assert.equal(verifySignedSupportToken(anonToken), true);
+  assert.equal(readSignedSupportPayload(anonToken)?.mode, 'anonymous');
+  assert.equal(readSignedSupportPayload(anonToken)?.username, undefined);
 });

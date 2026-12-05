@@ -14,7 +14,12 @@ import type {
   SavedReportDraft,
   VaultEvidenceItem,
 } from '@/lib/vault/service';
-import type { ReportStatus } from '@/lib/reporting/types';
+import type {
+  ReportStatus,
+  ReportingMode,
+  SafeContactMethod,
+} from '@/lib/reporting/types';
+import { exitSupportSession } from '@/lib/support/actions';
 
 export type VaultSessionState = {
   vaultId: string;
@@ -31,17 +36,24 @@ export type OneTimeVaultKeys = {
 
 export type ReportDraft = {
   mode: 'immediate' | 'standard';
+  reportingMode: ReportingMode;
   categorySlug: string;
   incidentSummary: string;
   incidentTimeframe: string;
   locationText: string;
   immediateDanger: boolean;
+  assistanceRequested: boolean;
+  discloseIdentity: boolean;
+  reporterDisplayName: string;
+  safeContactMethod: SafeContactMethod;
+  safeContactValue: string;
   selectedEvidenceIds: string[];
   consentGiven: boolean;
 };
 
 export type ReportReceipt = {
   reportId: string;
+  reportingMode?: ReportingMode;
   referenceCode: string;
   trackingPasscode: string;
   status: ReportStatus;
@@ -51,11 +63,17 @@ export type ReportReceipt = {
 
 const INITIAL_DRAFT: ReportDraft = {
   mode: 'standard',
+  reportingMode: 'anonymous',
   categorySlug: '',
   incidentSummary: '',
   incidentTimeframe: '',
   locationText: '',
   immediateDanger: false,
+  assistanceRequested: false,
+  discloseIdentity: false,
+  reporterDisplayName: '',
+  safeContactMethod: 'none',
+  safeContactValue: '',
   selectedEvidenceIds: [],
   consentGiven: false,
 };
@@ -240,7 +258,9 @@ export function SupportProvider({ children }: { children: React.ReactNode }) {
     setSavedVaultDraft(null);
     setReportDraft(INITIAL_DRAFT);
     setReportReceipt(null);
-    window.location.replace('https://www.google.com');
+    void exitSupportSession().finally(() => {
+      window.location.replace('/recipes');
+    });
   }, []);
 
   const value = useMemo<SupportContextValue>(

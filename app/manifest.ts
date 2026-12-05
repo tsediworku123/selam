@@ -2,13 +2,13 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'SafeSpace',
-    short_name: 'SafeSpace',
-    description: 'Confidential reporting and private evidence vault.',
+    name: "Enat's Kitchen",
+    short_name: "Enat's",
+    description: 'Ethiopian recipes from the home kitchen.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f6f4fc',
-    theme_color: '#4c2889',
+    background_color: '#faf6ee',
+    theme_color: '#96392c',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
   };
 }

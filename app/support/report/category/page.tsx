@@ -1,15 +1,5 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import SupportShell from '@/components/support/SupportShell';
-import UnifiedReportForm from '@/components/support/UnifiedReportForm';
-
-export default function ReportCategoryPage() {
-  return (
-    <SupportShell
-      title="Report an Incident"
-      subtitle="Complete what feels safe, optionally attach or capture evidence, and submit or save to your private vault."
-    >
-      <UnifiedReportForm />
-    </SupportShell>
-  );
+export default function LegacyCategoryRedirect() {
+  redirect('/support/report/anonymous/category');
 }

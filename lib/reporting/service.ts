@@ -11,11 +11,57 @@ import {
   validateReportInput,
   type ReportCategory,
   type ReportStatus,
+  type ReportingMode,
+  type SafeContactMethod,
   type SubmitReportInput,
 } from '@/lib/reporting/types';
 
 const MAX_FAILED_TRACK_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
+
+export type TrustedContact = {
+  name: string;
+  relationship: string;
+  contact: string;
+};
+
+export type RegisteredUserProfile = {
+  displayName: string;
+  preferredContactMethod: SafeContactMethod;
+  preferredContactValue: string;
+  trustedContacts: TrustedContact[];
+};
+
+export type DashboardReportSummary = {
+  id: string;
+  referenceCode: string;
+  categoryLabel: string;
+  categorySlug: string;
+  status: ReportStatus;
+  incidentSummary: string;
+  incidentTimeframe: string | null;
+  locationText: string | null;
+  immediateDanger: boolean;
+  assistanceRequested: boolean;
+  discloseIdentity: boolean;
+  safeContactMethod: SafeContactMethod | null;
+  hasEvidence: boolean;
+  evidenceCount: number;
+  createdAt: string;
+  updatedAt: string;
+  history: Array<{
+    status: ReportStatus;
+    note: string | null;
+    createdAt: string;
+  }>;
+  requests: Array<{
+    id: string;
+    requestType: 'correction' | 'deletion';
+    reason: string;
+    status: string;
+    createdAt: string;
+  }>;
+};
 
 export async function listReportCategories(): Promise<ReportCategory[]> {
   try {
@@ -44,6 +90,7 @@ export async function listReportCategories(): Promise<ReportCategory[]> {
 
 export async function submitReport(input: SubmitReportInput): Promise<{
   reportId: string;
+  reportingMode: ReportingMode;
   referenceCode: string;
   trackingPasscode: string;
   status: ReportStatus;
@@ -57,8 +104,13 @@ export async function submitReport(input: SubmitReportInput): Promise<{
 
   const admin = getSupabaseAdmin();
   const channel = input.channel ?? 'web';
+  const reportingMode: ReportingMode = input.reportingMode ?? 'anonymous';
+  const resolvedUserId = reportingMode === 'registered' ? input.userId ?? null : null;
+  const discloseIdentity =
+    reportingMode === 'registered' && Boolean(resolvedUserId)
+      ? Boolean(input.discloseIdentity)
+      : false;
 
-  // Resolve category row
   const { data: categoryRow, error: catError } = await admin
     .from('report_categories')
     .select('id, slug')
@@ -99,11 +151,29 @@ export async function submitReport(input: SubmitReportInput): Promise<{
   const { referenceCode, passcode } = generateTrackingCredentials();
   const { hash: passcodeHash, salt } = await hashSecret(passcode);
 
+  const safeContactMethod: SafeContactMethod =
+    input.safeContactMethod ?? 'none';
+  const cleanContactValue =
+    safeContactMethod === 'none' || safeContactMethod === 'in_person'
+      ? null
+      : input.safeContactValue?.trim().slice(0, 160) || null;
+  const cleanDisplayName =
+    reportingMode === 'registered' && discloseIdentity
+      ? input.reporterDisplayName?.trim().slice(0, 120) || null
+      : null;
+
   const { data: reportRow, error: reportError } = await admin
     .from('reports')
     .insert({
       reference_code: referenceCode,
       channel,
+      reporting_mode: reportingMode,
+      user_id: resolvedUserId,
+      disclose_identity: discloseIdentity,
+      reporter_display_name: cleanDisplayName,
+      safe_contact_method: safeContactMethod,
+      safe_contact_value: cleanContactValue,
+      assistance_requested: Boolean(input.assistanceRequested),
       category_id: categoryRow.id,
       incident_summary: validation.cleanSummary,
       incident_timeframe: input.incidentTimeframe?.trim() || null,
@@ -138,7 +208,6 @@ export async function submitReport(input: SubmitReportInput): Promise<{
     throw new Error('Failed to issue secure tracking credentials.');
   }
 
-  // Record initial status history
   await admin.from('report_status_history').insert({
     report_id: reportId,
     from_status: null,
@@ -163,7 +232,6 @@ export async function submitReport(input: SubmitReportInput): Promise<{
     attachedCount = linkRows.length;
   }
 
-  // Clear any saved unsubmitted draft inside the vault now that the formal report is submitted
   if (input.vaultId) {
     await admin
       .from('evidence_vaults')
@@ -178,14 +246,17 @@ export async function submitReport(input: SubmitReportInput): Promise<{
     outcome: 'success',
     channel,
     metadata: {
+      reportingMode,
       hasEvidence: attachedCount > 0,
       evidenceCount: attachedCount,
       immediateDanger: Boolean(input.immediateDanger),
+      discloseIdentity,
     },
   });
 
   return {
     reportId,
+    reportingMode,
     referenceCode,
     trackingPasscode: passcode,
     status: reportRow.status as ReportStatus,
@@ -290,7 +361,7 @@ export async function trackReportStatus(params: {
   const [{ data: historyRows }, { count: evidenceCount }] = await Promise.all([
     admin
       .from('report_status_history')
-      .select('to_status, note, created_at')
+      .select('to_status, note, created_at, actor_type')
       .eq('report_id', report.id)
       .order('created_at', { ascending: true }),
     admin
@@ -314,8 +385,222 @@ export async function trackReportStatus(params: {
     evidenceCount: evidenceCount ?? 0,
     history: (historyRows ?? []).map((h) => ({
       status: h.to_status as ReportStatus,
-      note: (h.note as string | null) ?? null,
+      // Never expose internal responder notes on anonymous tracking
+      note:
+        h.actor_type === 'responder'
+          ? 'Status updated by review team.'
+          : ((h.note as string | null) ?? null),
       createdAt: h.created_at as string,
     })),
   };
+}
+
+export async function listRegisteredUserReports(
+  userId: string
+): Promise<DashboardReportSummary[]> {
+  const admin = getSupabaseAdmin();
+
+  const { data: reportRows, error } = await admin
+    .from('reports')
+    .select(
+      'id, reference_code, category_id, status, incident_summary, incident_timeframe, location_text, immediate_danger, assistance_requested, disclose_identity, safe_contact_method, created_at, updated_at'
+    )
+    .eq('user_id', userId)
+    .eq('reporting_mode', 'registered')
+    .order('created_at', { ascending: false });
+
+  if (error || !reportRows || reportRows.length === 0) {
+    return [];
+  }
+
+  const categories = await listReportCategories();
+  const categoryById = new Map(categories.map((c) => [c.id ?? c.slug, c]));
+
+  const reportIds = reportRows.map((r) => r.id as string);
+
+  const [{ data: historyRows }, { data: evidenceRows }, { data: requestRows }] =
+    await Promise.all([
+      admin
+        .from('report_status_history')
+        .select('report_id, to_status, note, actor_type, created_at')
+        .in('report_id', reportIds)
+        .order('created_at', { ascending: true }),
+      admin
+        .from('report_evidence')
+        .select('report_id')
+        .in('report_id', reportIds),
+      admin
+        .from('report_requests')
+        .select('id, report_id, request_type, reason, status, created_at')
+        .in('report_id', reportIds)
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false }),
+    ]);
+
+  const evidenceCountByReport = new Map<string, number>();
+  for (const row of evidenceRows ?? []) {
+    const rid = row.report_id as string;
+    evidenceCountByReport.set(rid, (evidenceCountByReport.get(rid) ?? 0) + 1);
+  }
+
+  return reportRows.map((r) => {
+    const rid = r.id as string;
+    const cat = categoryById.get(r.category_id as string);
+    const evCount = evidenceCountByReport.get(rid) ?? 0;
+
+    return {
+      id: rid,
+      referenceCode: r.reference_code as string,
+      categoryLabel: cat?.label ?? 'Incident Report',
+      categorySlug: cat?.slug ?? 'other',
+      status: r.status as ReportStatus,
+      incidentSummary: r.incident_summary as string,
+      incidentTimeframe: (r.incident_timeframe as string | null) ?? null,
+      locationText: (r.location_text as string | null) ?? null,
+      immediateDanger: Boolean(r.immediate_danger),
+      assistanceRequested: Boolean(r.assistance_requested),
+      discloseIdentity: Boolean(r.disclose_identity),
+      safeContactMethod: (r.safe_contact_method as SafeContactMethod | null) ?? null,
+      hasEvidence: evCount > 0,
+      evidenceCount: evCount,
+      createdAt: r.created_at as string,
+      updatedAt: r.updated_at as string,
+      history: (historyRows ?? [])
+        .filter((h) => h.report_id === rid)
+        .map((h) => ({
+          status: h.to_status as ReportStatus,
+          note:
+            h.actor_type === 'responder'
+              ? 'Status updated by review team.'
+              : ((h.note as string | null) ?? null),
+          createdAt: h.created_at as string,
+        })),
+      requests: (requestRows ?? [])
+        .filter((req) => req.report_id === rid)
+        .map((req) => ({
+          id: req.id as string,
+          requestType: req.request_type as 'correction' | 'deletion',
+          reason: req.reason as string,
+          status: req.status as string,
+          createdAt: req.created_at as string,
+        })),
+    };
+  });
+}
+
+export async function createReportChangeRequest(params: {
+  userId: string;
+  reportId: string;
+  requestType: 'correction' | 'deletion';
+  reason: string;
+}): Promise<{ id: string; status: string; createdAt: string }> {
+  const cleanReason = params.reason.trim();
+  if (cleanReason.length < 5 || cleanReason.length > 2000) {
+    throw new Error('Request reason must be between 5 and 2,000 characters.');
+  }
+
+  const admin = getSupabaseAdmin();
+  const { data: report } = await admin
+    .from('reports')
+    .select('id, user_id')
+    .eq('id', params.reportId)
+    .single();
+
+  if (!report || report.user_id !== params.userId) {
+    throw new Error('Unauthorized report access.');
+  }
+
+  const { data: inserted, error } = await admin
+    .from('report_requests')
+    .insert({
+      report_id: params.reportId,
+      user_id: params.userId,
+      request_type: params.requestType,
+      reason: cleanReason,
+      status: 'pending',
+    })
+    .select('id, status, created_at')
+    .single();
+
+  if (error || !inserted) {
+    throw new Error('Could not submit correction or deletion request.');
+  }
+
+  await writeAuditLog({
+    entityType: 'report',
+    entityId: params.reportId,
+    action: `report_${params.requestType}_requested`,
+    outcome: 'success',
+  });
+
+  return {
+    id: inserted.id as string,
+    status: inserted.status as string,
+    createdAt: inserted.created_at as string,
+  };
+}
+
+export async function getUserProfile(
+  userId: string
+): Promise<RegisteredUserProfile> {
+  const admin = getSupabaseAdmin();
+  const { data } = await admin
+    .from('user_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (!data) {
+    return {
+      displayName: '',
+      preferredContactMethod: 'none',
+      preferredContactValue: '',
+      trustedContacts: [],
+    };
+  }
+
+  return {
+    displayName: (data.display_name as string | null) ?? '',
+    preferredContactMethod:
+      (data.preferred_contact_method as SafeContactMethod | null) ?? 'none',
+    preferredContactValue: (data.preferred_contact_value as string | null) ?? '',
+    trustedContacts: Array.isArray(data.trusted_contacts)
+      ? (data.trusted_contacts as TrustedContact[])
+      : [],
+  };
+}
+
+export async function upsertUserProfile(
+  userId: string,
+  profile: RegisteredUserProfile
+): Promise<RegisteredUserProfile> {
+  const admin = getSupabaseAdmin();
+  const cleanContacts = (profile.trustedContacts ?? [])
+    .slice(0, 5)
+    .map((c) => ({
+      name: String(c.name ?? '').trim().slice(0, 80),
+      relationship: String(c.relationship ?? '').trim().slice(0, 60),
+      contact: String(c.contact ?? '').trim().slice(0, 120),
+    }))
+    .filter((c) => c.name && c.contact);
+
+  const payload = {
+    user_id: userId,
+    display_name: profile.displayName.trim().slice(0, 120) || null,
+    preferred_contact_method: profile.preferredContactMethod || 'none',
+    preferred_contact_value:
+      profile.preferredContactValue.trim().slice(0, 160) || null,
+    trusted_contacts: cleanContacts,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await admin
+    .from('user_profiles')
+    .upsert(payload, { onConflict: 'user_id' });
+
+  if (error) {
+    throw new Error('Could not save profile preferences.');
+  }
+
+  return getUserProfile(userId);
 }

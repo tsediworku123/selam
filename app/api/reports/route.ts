@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit, getThrottleKey } from '@/lib/security/rate-limit';
 import { submitReport } from '@/lib/reporting/service';
+import type { ReportingMode, SafeContactMethod } from '@/lib/reporting/types';
+import { createClient as createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireVaultSession } from '@/lib/vault/auth-request';
 
 export async function POST(request: Request) {
@@ -19,14 +21,38 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as {
+      reportingMode?: ReportingMode;
       categorySlug?: string;
       incidentSummary?: string;
       incidentTimeframe?: string;
       locationText?: string;
       immediateDanger?: boolean;
+      assistanceRequested?: boolean;
+      discloseIdentity?: boolean;
+      reporterDisplayName?: string;
+      safeContactMethod?: SafeContactMethod;
+      safeContactValue?: string;
       consentGiven?: boolean;
       evidenceIds?: string[];
     };
+
+    const reportingMode: ReportingMode =
+      body.reportingMode === 'registered' ? 'registered' : 'anonymous';
+
+    let userId: string | null = null;
+    if (reportingMode === 'registered') {
+      const supabase = await createSupabaseServerClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        return NextResponse.json(
+          { error: 'Authentication required to submit a registered report.' },
+          { status: 401 }
+        );
+      }
+      userId = user.id;
+    }
 
     const evidenceIds = Array.isArray(body.evidenceIds)
       ? body.evidenceIds.filter((id): id is string => typeof id === 'string')
@@ -46,11 +72,19 @@ export async function POST(request: Request) {
 
     const result = await submitReport({
       channel: 'web',
+      reportingMode,
+      userId,
       categorySlug: body.categorySlug ?? '',
       incidentSummary: body.incidentSummary ?? '',
       incidentTimeframe: body.incidentTimeframe,
       locationText: body.locationText,
       immediateDanger: Boolean(body.immediateDanger),
+      assistanceRequested: Boolean(body.assistanceRequested),
+      discloseIdentity:
+        reportingMode === 'registered' ? Boolean(body.discloseIdentity) : false,
+      reporterDisplayName: body.reporterDisplayName,
+      safeContactMethod: body.safeContactMethod,
+      safeContactValue: body.safeContactValue,
       consentGiven: Boolean(body.consentGiven),
       evidenceIds,
       vaultId,

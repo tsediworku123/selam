@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { KitchenLogo } from "@/components/kitchen/kitchen-logo";
+
+export function KitchenHeader() {
+  return (
+    <header className="border-b border-[#E2D8C8] bg-[#FAF6EE]/95 backdrop-blur-xs">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <Link
+          href="/"
+          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#234638]"
+        >
+          <KitchenLogo variant="header" />
+        </Link>
+
+        <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-7">
+          <Link
+            href="/"
+            className="hidden text-sm font-medium text-[#29231D]/85 transition-colors hover:text-[#234638] sm:inline-block"
+          >
+            Home
+          </Link>
+          <Link
+            href="/recipes"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#234638] transition-colors hover:text-[#96392C]"
+          >
+            <span>Recipes</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}

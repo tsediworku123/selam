@@ -459,21 +459,43 @@ export default function EvidenceCaptureUploader({
         );
       }
 
+      // Automatically discard temporary in-app preview/copy once verified in Private Vault
+      revokePreviewUrl();
+      setLabel('');
+
+      try {
+        await fetch(`/api/vault/evidence/${verifyData.item.id}`, {
+          method: 'PATCH',
+          headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${activeToken}`,
+          },
+          body: JSON.stringify({ localCleanupConfirmed: true }),
+        });
+      } catch {
+        // Non-blocking: local preview and memory copy are already cleared
+      }
+
+      const verifiedWithCleanup: VaultEvidenceItem = {
+        ...verifyData.item,
+        localCleanupConfirmed: true,
+      };
+
       setPending((p) =>
         p
           ? {
               ...p,
               stage: 'verified',
-              verifiedItem: verifyData.item ?? null,
+              previewUrl: null,
+              localCopyDiscarded: true,
+              verifiedItem: verifiedWithCleanup,
               errorMessage: null,
             }
           : p
       );
 
       await refreshVaultEvidence(activeToken);
-      if (verifyData.item) {
-        onVerified?.(verifyData.item);
-      }
+      onVerified?.(verifiedWithCleanup);
     } catch (err) {
       setPending((p) =>
         p
@@ -486,29 +508,6 @@ export default function EvidenceCaptureUploader({
           : p
       );
     }
-  }
-
-  async function discardTempLocalCopy() {
-    if (!pending?.verifiedItem || !vaultSession) return;
-    revokePreviewUrl();
-    await fetch(`/api/vault/evidence/${pending.verifiedItem.id}`, {
-      method: 'PATCH',
-      headers: {
-        'content-type': 'application/json',
-        Authorization: `Bearer ${vaultSession.sessionToken}`,
-      },
-      body: JSON.stringify({ localCleanupConfirmed: true }),
-    });
-    setPending((p) =>
-      p
-        ? {
-            ...p,
-            previewUrl: null,
-            localCopyDiscarded: true,
-          }
-        : p
-    );
-    await refreshVaultEvidence();
   }
 
   return (
@@ -747,7 +746,9 @@ export default function EvidenceCaptureUploader({
             )}
           </div>
 
-          {pending.previewUrl && !pending.localCopyDiscarded && (
+          {pending.previewUrl &&
+            !pending.localCopyDiscarded &&
+            pending.stage !== 'verified' && (
             <div className="mt-3 overflow-hidden rounded-xl border border-[#ece6fa] bg-[#faf8fe] p-2">
               {pending.file.type.startsWith('image/') && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -855,12 +856,12 @@ export default function EvidenceCaptureUploader({
             </div>
           )}
 
-          {/* Post-Verification Success + Safe Local Copy Removal Offer */}
+          {/* Post-Verification Success (Temporary copy auto-cleared) */}
           {pending.stage === 'verified' && pending.verifiedItem && (
-            <div className="mt-4 space-y-3 rounded-2xl border border-[#bceae3] bg-[#eaf8f6] p-4">
+            <div className="mt-4 space-y-2.5 rounded-2xl border border-[#bceae3] bg-[#eaf8f6] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-[#0f766e]">
-                  Verified &amp; Preserved in Private Vault
+                  Verified &amp; Stored in Private Vault
                 </p>
                 <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#0f766e]">
                   SHA-256 Verified · Clean
@@ -869,31 +870,10 @@ export default function EvidenceCaptureUploader({
               <p className="font-mono text-[11px] break-all text-[#2d5753]">
                 SHA-256: {pending.verifiedItem.sha256Hash}
               </p>
-
-              {!pending.localCopyDiscarded ? (
-                <div className="rounded-xl bg-white/90 p-3 text-xs text-[#2d5753]">
-                  <p className="font-medium text-[#1e1433]">
-                    Optional: Discard temporary in-app preview copy
-                  </p>
-                  <p className="mt-1">
-                    Now that your file is verified in private cloud storage, you
-                    can clear the temporary copy held in this app. Note: a web
-                    app cannot delete files stored in your device gallery,
-                    downloads folder, or browser cache.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={discardTempLocalCopy}
-                    className="mt-2.5 rounded-full bg-[#0f766e] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0c625b]"
-                  >
-                    Clear Temporary App Copy
-                  </button>
-                </div>
-              ) : (
-                <p className="text-xs font-medium text-[#0f766e]">
-                  Temporary in-app copy cleared from memory.
-                </p>
-              )}
+              <p className="rounded-xl bg-white/90 px-3 py-2 text-xs font-medium text-[#0f766e]">
+                Temporary in-app copy automatically removed — this file is now
+                stored only in your Private Vault.
+              </p>
             </div>
           )}
         </div>

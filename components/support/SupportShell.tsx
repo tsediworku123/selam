@@ -1,148 +1,323 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  FileText,
+  FolderLock,
+  Home,
+  LayoutDashboard,
+  Lock,
+  LogOut,
+  Search,
+  ShieldCheck,
+  Unlock,
+  UserCog,
+} from 'lucide-react';
 import { useSupportStore } from '@/lib/support/store';
 
-const NAV_ITEMS = [
-  { href: '/support/report', label: 'Overview', match: '^/support/report$' },
-  { href: '/support/report/category', label: 'Report Incident', match: '^/support/report/' },
-  { href: '/support/vault', label: 'Private Vault', match: '^/support/vault' },
-  { href: '/support/track', label: 'Track Status', match: '^/support/track' },
+type ShellMode = 'anonymous' | 'registered';
+
+const ANON_NAV_ITEMS = [
+  {
+    href: '/support',
+    label: 'Support Home',
+    match: '^/support$',
+    Icon: Home,
+  },
+  {
+    href: '/support/report/anonymous',
+    label: 'Anonymous Report',
+    match: '^/support/report/anonymous',
+    Icon: ShieldCheck,
+  },
+  {
+    href: '/support/vault',
+    label: 'Private Vault',
+    match: '^/support/vault',
+    Icon: FolderLock,
+  },
+  {
+    href: '/support/track',
+    label: 'Track Status',
+    match: '^/support/track',
+    Icon: Search,
+  },
+];
+
+const ENTRY_NAV_ITEMS = [
+  {
+    href: '/support',
+    label: 'Support Home',
+    match: '^/support$',
+    Icon: Home,
+  },
+  {
+    href: '/support/report',
+    label: 'Reporting Entry',
+    match: '^/support/report$',
+    Icon: FileText,
+  },
+  {
+    href: '/support/report/anonymous',
+    label: 'Anonymous Report',
+    match: '^/support/report/anonymous',
+    Icon: ShieldCheck,
+  },
+  {
+    href: '/support/vault',
+    label: 'Private Vault',
+    match: '^/support/vault',
+    Icon: FolderLock,
+  },
+  {
+    href: '/support/track',
+    label: 'Track Status',
+    match: '^/support/track',
+    Icon: Search,
+  },
+];
+
+const REGISTERED_NAV_ITEMS = [
+  {
+    href: '/support',
+    label: 'Support Home',
+    match: '^/support$',
+    Icon: Home,
+  },
+  {
+    href: '/dashboard/reports',
+    label: 'My Dashboard',
+    match: '^/dashboard/reports',
+    Icon: LayoutDashboard,
+  },
+  {
+    href: '/support/report/registered',
+    label: 'Registered Report',
+    match: '^/support/report/registered',
+    Icon: FileText,
+  },
+  {
+    href: '/dashboard/profile',
+    label: 'My Profile & PIN',
+    match: '^/dashboard/profile',
+    Icon: UserCog,
+  },
+  {
+    href: '/support/report/anonymous',
+    label: 'Anonymous Report',
+    match: '^/support/report/anonymous',
+    Icon: ShieldCheck,
+  },
+  {
+    href: '/support/vault',
+    label: 'Private Vault',
+    match: '^/support/vault',
+    Icon: FolderLock,
+  },
+  {
+    href: '/support/track',
+    label: 'Track Status',
+    match: '^/support/track',
+    Icon: Search,
+  },
 ];
 
 export default function SupportShell({
   title,
   subtitle,
+  mode,
   children,
 }: {
   title: string;
   subtitle?: string;
+  mode?: ShellMode;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const { vaultSession, lockVaultInMemory, quickExit } = useSupportStore();
+  const lastEscRef = useRef<number>(0);
+  const [detectedMode, setDetectedMode] = useState<ShellMode | null>(null);
+
+  useEffect(() => {
+    if (mode) return;
+    let active = true;
+
+    fetch('/api/auth/session-mode', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data: { mode?: ShellMode | null }) => {
+        if (active && (data.mode === 'anonymous' || data.mode === 'registered')) {
+          setDetectedMode(data.mode);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  const effectiveMode = mode ?? detectedMode;
+  const navItems =
+    effectiveMode === 'anonymous'
+      ? ANON_NAV_ITEMS
+      : effectiveMode === 'registered'
+        ? REGISTERED_NAV_ITEMS
+        : ENTRY_NAV_ITEMS;
+
+  // Double-tap Escape anywhere to jump straight to /recipes
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      const now = Date.now();
+      if (now - lastEscRef.current < 900) {
+        e.preventDefault();
+        quickExit();
+      } else {
+        lastEscRef.current = now;
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quickExit]);
 
   return (
-    <div className="min-h-screen bg-[#f6f4fc] text-[#1e1433] [background-image:radial-gradient(circle_at_12%_10%,rgba(91,50,163,0.08),transparent_42%),radial-gradient(circle_at_88%_88%,rgba(20,184,166,0.09),transparent_45%)]">
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
-        <aside className="border-b border-[#e5ddf8] bg-white/90 px-4 py-4 backdrop-blur lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
-          <div className="flex items-center justify-between lg:block">
-            <Link href="/" className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#efeafd] text-[#4c2889] ring-1 ring-[#ddd2fb]">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  aria-hidden="true"
-                >
-                  <path d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3z" />
-                  <path d="M9.5 11.5a2.5 2.5 0 0 1 2.5-2.5c.9 0 1.7.5 2 1.2.3-.7 1.1-1.2 2-1.2a2.5 2.5 0 0 1 0 5c-1 1.2-2.8 2.6-4 3.5-1.2-.9-3-2.3-4-3.5" />
-                </svg>
+    <div className="flex min-h-screen w-full flex-col bg-[#f8fafc] text-slate-900 lg:flex-row">
+      {/* Left Dashboard Sidebar */}
+      <aside className="sticky top-0 z-20 flex flex-col justify-between border-b border-slate-200 bg-white px-4 py-3.5 lg:static lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
+        <div>
+          <div className="flex items-center justify-between gap-3 lg:block">
+            <Link href="/support" className="group flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#234638] text-white shadow-xs transition group-hover:bg-[#1a352a]">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-sm font-semibold tracking-tight text-[#1e1433]">
-                  Private Workspace
+                <p className="text-sm font-bold tracking-tight text-slate-900">
+                  Support Portal
                 </p>
-                <p className="text-xs text-[#695f80]">Session-only memory</p>
+                <p className="text-[11px] font-medium text-slate-500">
+                  {effectiveMode === 'anonymous'
+                    ? 'Anonymous session'
+                    : 'Private · PIN protected'}
+                </p>
               </div>
             </Link>
 
             <button
               type="button"
               onClick={quickExit}
-              className="rounded-full bg-[#24183b] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#140c24] lg:hidden"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#96392C] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#7d2e23] lg:hidden"
             >
-              Quick Exit
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Quick Exit</span>
             </button>
           </div>
 
           <nav
             aria-label="Workspace navigation"
-            className="mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:mt-8 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0"
+            className="mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:mt-7 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = new RegExp(item.match).test(pathname);
+              const NavIcon = item.Icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                     active
-                      ? 'bg-[#4c2889] text-white shadow-sm shadow-[#4c2889]/20'
-                      : 'text-[#544a6b] hover:bg-[#f1ecfc] hover:text-[#331a61]'
+                      ? 'bg-[#234638] text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  {item.label}
+                  <NavIcon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? 'text-white' : 'text-slate-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
+        </div>
 
-          <div className="mt-6 hidden rounded-2xl border border-[#bceae3] bg-[#eaf8f6] p-4 lg:block">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#0f766e]">
-              <span className="h-2 w-2 rounded-full bg-[#14b8a6]" />
-              Discreet Device Notice
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#2d5753]">
-              No browser storage or cookies are used here. Quick Exit leaves this
-              screen immediately, but it cannot erase OS camera gallery files,
-              browser history, or network logs on shared devices.
-            </p>
+        <div className="mt-6 hidden rounded-xl border border-slate-200 bg-slate-50 p-4 lg:block">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#234638]">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Quick Exit Active
           </div>
-        </aside>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            Click <strong>Quick Exit</strong> or press{' '}
+            <kbd className="rounded border border-slate-300 bg-white px-1 py-0.5 font-mono text-[10px] text-slate-700">
+              Esc
+            </kbd>{' '}
+            twice to clear session state and return straight to{' '}
+            <span className="font-medium text-slate-800">/recipes</span>.
+          </p>
+        </div>
+      </aside>
 
-        <div className="flex flex-1 flex-col">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5ddf8] bg-white/80 px-5 py-4 backdrop-blur lg:px-8">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#efeafd] px-3 py-1 text-xs font-medium text-[#4c2889]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#14b8a6]" />
-                  Secure &amp; Confidential
-                </span>
-                {vaultSession ? (
-                  <button
-                    type="button"
-                    onClick={lockVaultInMemory}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f7f4] px-3 py-1 text-xs font-medium text-[#0f766e] transition hover:bg-[#d3f2ec]"
-                    title="Clear vault session from memory"
-                  >
-                    Vault Unlocked · Lock Now
-                  </button>
-                ) : (
-                  <Link
-                    href="/support/vault/access"
-                    className="inline-flex items-center rounded-full bg-[#f5f2fc] px-3 py-1 text-xs font-medium text-[#5d5375] hover:bg-[#ece6fa]"
-                  >
-                    Vault Locked · Unlock / Create
-                  </Link>
-                )}
-              </div>
-              <h1 className="mt-2 text-xl font-bold tracking-tight text-[#1e1433] sm:text-2xl">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="mt-0.5 text-sm text-[#5d5375]">{subtitle}</p>
+      {/* Main Content Area (Full Width) */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 lg:px-8">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                {effectiveMode === 'anonymous'
+                  ? 'Anonymous Mode · No Account'
+                  : 'Secure & Confidential'}
+              </span>
+              {vaultSession ? (
+                <button
+                  type="button"
+                  onClick={lockVaultInMemory}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 ring-1 ring-teal-200 transition hover:bg-teal-100"
+                  title="Clear vault session from memory"
+                >
+                  <Unlock className="h-3 w-3" aria-hidden="true" />
+                  <span>Vault Unlocked · Lock Now</span>
+                </button>
+              ) : (
+                <Link
+                  href="/support/vault/access"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-200/70"
+                >
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  <span>Vault Locked · Unlock</span>
+                </Link>
               )}
             </div>
+            <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="mt-0.5 text-sm text-slate-600">{subtitle}</p>
+            )}
+          </div>
 
-            <div className="hidden items-center gap-2.5 lg:flex">
-              <button
-                type="button"
-                onClick={quickExit}
-                className="rounded-full bg-[#24183b] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#120b21]"
-              >
-                Quick Exit
-              </button>
-            </div>
-          </header>
+          <div className="hidden items-center gap-3 lg:flex">
+            <button
+              type="button"
+              onClick={quickExit}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#96392C] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#7d2e23] active:scale-[0.99]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Quick Exit to Recipes</span>
+              <span className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-medium">
+                Esc×2
+              </span>
+            </button>
+          </div>
+        </header>
 
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <div className="mx-auto max-w-5xl">{children}</div>
-          </main>
-        </div>
+        <main className="flex-1 px-5 py-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        </main>
       </div>
     </div>
   );

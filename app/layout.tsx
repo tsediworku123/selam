@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Lora } from 'next/font/google';
 import { SupportProvider } from '@/lib/support/store';
 import './globals.css';
 
@@ -13,10 +13,14 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const lora = Lora({
+  variable: '--font-lora',
+  subsets: ['latin'],
+});
+
 export const metadata: Metadata = {
-  title: 'SafeSpace — Confidential Reporting & Evidence Vault',
-  description:
-    'Discreetly preserve evidence in private cloud storage and submit confidential incident reports on your own terms.',
+  title: "Enat's Kitchen",
+  description: 'Ethiopian recipes from the home kitchen.',
 };
 
 export default function RootLayout({
@@ -27,7 +31,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${lora.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SupportProvider>{children}</SupportProvider>

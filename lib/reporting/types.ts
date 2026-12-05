@@ -1,4 +1,11 @@
 export type ReportChannel = 'web' | 'ussd';
+export type ReportingMode = 'anonymous' | 'registered';
+export type SafeContactMethod =
+  | 'none'
+  | 'phone'
+  | 'email'
+  | 'trusted_contact'
+  | 'in_person';
 
 export type ReportStatus =
   | 'submitted'
@@ -145,11 +152,18 @@ export function isUntouchedSuggestedDescription(text: string): boolean {
 
 export type SubmitReportInput = {
   channel?: ReportChannel;
+  reportingMode?: ReportingMode;
+  userId?: string | null;
   categorySlug: string;
   incidentSummary: string;
   incidentTimeframe?: string;
   locationText?: string;
   immediateDanger?: boolean;
+  assistanceRequested?: boolean;
+  discloseIdentity?: boolean;
+  reporterDisplayName?: string;
+  safeContactMethod?: SafeContactMethod;
+  safeContactValue?: string;
   consentGiven: boolean;
   evidenceIds?: string[];
   vaultId?: string;
@@ -162,6 +176,14 @@ export function validateReportInput(
     return {
       ok: false,
       error: 'Explicit consent is required before submitting a report.',
+    };
+  }
+
+  const mode: ReportingMode = input.reportingMode ?? 'anonymous';
+  if (mode === 'registered' && !input.userId) {
+    return {
+      ok: false,
+      error: 'You must be signed in to submit a registered report.',
     };
   }
 
@@ -183,6 +205,13 @@ export function validateReportInput(
     return {
       ok: false,
       error: 'Incident description cannot exceed 4,000 characters.',
+    };
+  }
+
+  if (input.safeContactValue && input.safeContactValue.trim().length > 160) {
+    return {
+      ok: false,
+      error: 'Contact details must be 160 characters or fewer.',
     };
   }
 
