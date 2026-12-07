@@ -99,7 +99,18 @@ export async function signInWithPinAction(params: {
   username: string;
   pin: string;
 }): Promise<PinAuthResult> {
-  return signInAccountWithPin(params);
+  try {
+    return await signInAccountWithPin(params);
+  } catch (err) {
+    console.error("[signInWithPinAction]", err);
+    return {
+      ok: false,
+      error:
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to sign in right now. Please try again.",
+    };
+  }
 }
 
 export async function registerWithPinAction(params: {
@@ -107,11 +118,33 @@ export async function registerWithPinAction(params: {
   pin: string;
   confirmPin: string;
 }): Promise<PinAuthResult> {
-  return registerAccountWithPin(params);
+  try {
+    return await registerAccountWithPin(params);
+  } catch (err) {
+    console.error("[registerWithPinAction]", err);
+    return {
+      ok: false,
+      error:
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to create account right now. Please try again.",
+    };
+  }
 }
 
 export async function continueWithoutAccountAction(): Promise<PinAuthResult> {
-  return startAnonymousSupportSession();
+  try {
+    return await startAnonymousSupportSession();
+  } catch (err) {
+    console.error("[continueWithoutAccountAction]", err);
+    return {
+      ok: false,
+      error:
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to start session right now. Please try again.",
+    };
+  }
 }
 
 export async function changePinAction(params: {

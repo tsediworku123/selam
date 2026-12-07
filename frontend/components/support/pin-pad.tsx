@@ -227,6 +227,12 @@ export function PinPad({
         router.replace(safeRedirectTo);
         router.refresh();
       }
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to sign in right now. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -271,6 +277,12 @@ export function PinPad({
         router.replace(safeRedirectTo);
         router.refresh();
       }
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to create account right now. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -291,6 +303,12 @@ export function PinPad({
       } else {
         setError(result.error);
       }
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to continue right now. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
